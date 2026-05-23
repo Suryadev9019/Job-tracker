@@ -8,14 +8,15 @@ class ProfilesController < ApplicationController
   def update
     @user = current_user
     if @user.update(profile_params)
-      redirect_to root_path,notice: "Profile updated successfully"
+      redirect_to root_path, notice: "Profile updated successfully"
     else
-      render :edit 
+      render :edit, status: :unprocessable_entity
+    end
   end
-end
 
-private
-def profile_params
-  params.require(:uder).permit(:city, :address)
-end
+  private
+
+  def profile_params
+    params.require(:user).permit(:city, :address)
+  end
 end

@@ -1,0 +1,100 @@
+require "test_helper"
+
+class ResumeJobSearchServiceTest < ActiveSupport::TestCase
+  test "returns ranked jobs from api payload" do
+    resume = resumes(:one)
+    service = ResumeJobSearchService.new(resume: resume, page_limit: 1, result_limit: 5)
+
+    payload = {
+      "data" => [
+        {
+          "title" => "Senior Rails Engineer",
+          "company_name" => "Acme",
+          "location" => "Remote Europe",
+          "remote" => true,
+          "url" => "https://example.com/jobs/rails",
+          "tags" => ["ruby", "rails", "postgresql"],
+          "description" => "<p>Build Rails APIs with PostgreSQL and Docker.</p>"
+        },
+        {
+          "title" => "Graphic Designer",
+          "company_name" => "Studio",
+          "location" => "Berlin",
+          "remote" => true,
+          "url" => "https://example.com/jobs/design",
+          "tags" => ["figma"]
+        }
+      ],
+      "links" => { "next" => nil }
+    }
+
+    response = Net::HTTPSuccess.new("1.1", "200", "OK")
+    response.instance_variable_set(:@read, true)
+    response.instance_variable_set(:@body, JSON.generate(payload))
+
+    Net::HTTP.stub :get_response, response do
+      result = service.call
+
+      assert_nil result[:error]
+      assert_includes result[:keywords], "ruby"
+      assert_includes result[:keywords], "rails"
+      assert_includes result[:keywords], "postgresql"
+      assert_equal 1, result[:jobs].size
+      assert_equal "Senior Rails Engineer", result[:jobs].first[:title]
+      assert_operator result[:jobs].first[:score], :>, 0
+      assert_includes result[:jobs].first[:matched_keywords], "rails"
+      assert_includes result[:jobs].first[:matched_keywords], "postgresql"
+    end
+  end
+
+  test "filters out weak generic matches" do
+    resume = resumes(:one)
+    service = ResumeJobSearchService.new(resume: resume, page_limit: 1, result_limit: 5)
+
+    payload = {
+      "data" => [
+        {
+          "title" => "Frontend Developer",
+          "company_name" => "DesignCo",
+          "location" => "Remote",
+          "remote" => true,
+          "url" => "https://example.com/jobs/frontend",
+          "tags" => ["design"],
+          "description" => "<p>Looking for a developer with strong teamwork and project ownership.</p>"
+        },
+        {
+          "title" => "Platform Engineer",
+          "company_name" => "Infra Labs",
+          "location" => "Remote",
+          "remote" => true,
+          "url" => "https://example.com/jobs/platform",
+          "tags" => ["docker", "postgresql"],
+          "description" => "<p>Maintain APIs and Ruby services.</p>"
+        }
+      ],
+      "links" => { "next" => nil }
+    }
+
+    response = Net::HTTPSuccess.new("1.1", "200", "OK")
+    response.instance_variable_set(:@read, true)
+    response.instance_variable_set(:@body, JSON.generate(payload))
+
+    Net::HTTP.stub :get_response, response do
+      result = service.call
+
+      assert_equal 1, result[:jobs].size
+      assert_equal "Platform Engineer", result[:jobs].first[:title]
+      assert ["docker", "postgresql", "ruby", "api"].intersection(result[:jobs].first[:matched_keywords]).any?
+    end
+  end
+
+  test "returns friendly message when resume text is missing" do
+    resume = resumes(:one)
+    resume.extracted_text = nil
+
+    result = ResumeJobSearchService.new(resume: resume).call
+
+    assert_equal [], result[:jobs]
+    assert_match(/Resume text is required/, result[:error])
+  end
+end

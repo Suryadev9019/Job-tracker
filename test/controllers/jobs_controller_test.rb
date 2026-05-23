@@ -1,38 +1,126 @@
 require "test_helper"
 
 class JobsControllerTest < ActionDispatch::IntegrationTest
-  test "should get Index" do
-    get jobs_Index_url
+  setup do
+    @user = users(:one)
+    @job = jobs(:one)
+    sign_in @user
+  end
+
+  test "should get index" do
+    get jobs_path
     assert_response :success
   end
 
   test "should get show" do
-    get jobs_show_url
+    get job_path(@job)
     assert_response :success
   end
 
   test "should get new" do
-    get jobs_new_url
+    get new_job_path
     assert_response :success
   end
 
-  test "should get create" do
-    get jobs_create_url
+  test "should get offers page" do
+    fake_service = Struct.new(:result) do
+      def call
+        result
+      end
+    end
+
+    ResumeJobSearchService.stub :new, fake_service.new({ jobs: [], keywords: [], error: nil }) do
+      get offers_jobs_path
+      assert_response :success
+    end
+  end
+
+  test "should apply from offer and create application" do
+    assert_difference("Job.count", 1) do
+      assert_difference("Application.count", 1) do
+        post apply_offer_jobs_path, params: {
+          offer: {
+            title: "Senior Rails Engineer",
+            company_name: "Acme Global",
+            location: "Remote",
+            url: "https://example.com/job/rails",
+            resume_id: resumes(:one).id
+          }
+        }
+      end
+    end
+
+    assert_redirected_to jobs_path
+    created_job = Job.find_by(title: "Senior Rails Engineer", company: "Acme Global")
+    assert_not_nil created_job
+    assert_equal "pending", created_job.status
+    assert Application.exists?(job: created_job, resume: resumes(:one), user: @user)
+  end
+
+  test "should prefill new job from query params" do
+    get new_job_path, params: { job: { title: "Rails Engineer", company: "Acme", location: "Remote" } }
+
     assert_response :success
+    assert_includes response.body, 'value="Rails Engineer"'
+    assert_includes response.body, 'value="Acme"'
+  end
+
+  test "should not create duplicate application for same job and resume" do
+    post apply_offer_jobs_path, params: {
+      offer: {
+        title: "Senior Rails Engineer",
+        company_name: "Acme Global",
+        location: "Remote",
+        url: "https://example.com/job/rails",
+        resume_id: resumes(:one).id
+      }
+    }
+
+    assert_no_difference("Application.count") do
+      post apply_offer_jobs_path, params: {
+        offer: {
+          title: "Senior Rails Engineer",
+          company_name: "Acme Global",
+          location: "Remote",
+          url: "https://example.com/job/rails",
+          resume_id: resumes(:one).id
+        }
+      }
+    end
+  end
+
+  test "should create job" do
+    assert_difference("Job.count", 1) do
+      post jobs_path, params: {
+        job: {
+          title: "SRE",
+          company: "Gamma",
+          location: "Remote",
+          status: "pending",
+          applied_on: Date.current
+        }
+      }
+    end
+
+    assert_redirected_to jobs_path
   end
 
   test "should get edit" do
-    get jobs_edit_url
+    get edit_job_path(@job)
     assert_response :success
   end
 
-  test "should get update" do
-    get jobs_update_url
-    assert_response :success
+  test "should update job" do
+    patch job_path(@job), params: { job: { status: "interview" } }
+    assert_redirected_to jobs_path
+    assert_equal "interview", @job.reload.status
   end
 
-  test "should get destroy" do
-    get jobs_destroy_url
-    assert_response :success
+  test "should destroy job" do
+    assert_difference("Job.count", -1) do
+      delete job_path(@job)
+    end
+
+    assert_redirected_to jobs_path
   end
 end

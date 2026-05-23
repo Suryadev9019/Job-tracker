@@ -2,4 +2,8 @@
 import "@hotwired/turbo-rails"
 import "controllers"
 import "./libs/chart.js"
-import "./libs/chartkick.js"
+import Chartkick from "chartkick"
+
+if (globalThis.Chart && typeof Chartkick?.use === "function") {
+  Chartkick.use(globalThis.Chart)
+}

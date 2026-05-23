@@ -1,1 +1,137 @@
 @import "tailwindcss";
+
+:root {
+  --jt-ink: #0f172a;
+  --jt-muted: #475569;
+  --jt-line: rgba(148, 163, 184, 0.28);
+  --jt-surface: rgba(255, 255, 255, 0.78);
+  --jt-surface-strong: rgba(255, 255, 255, 0.92);
+  --jt-glow-a: rgba(20, 184, 166, 0.22);
+  --jt-glow-b: rgba(14, 165, 233, 0.18);
+  --jt-glow-c: rgba(251, 191, 36, 0.18);
+  --jt-deep: #082f49;
+  --jt-ocean: #0f766e;
+}
+
+body {
+  color: var(--jt-ink);
+  background:
+    radial-gradient(circle at top left, var(--jt-glow-a), transparent 32%),
+    radial-gradient(circle at top right, var(--jt-glow-b), transparent 28%),
+    linear-gradient(180deg, #f8fafc 0%, #f7fee7 100%);
+}
+
+.jt-shell {
+  position: relative;
+  min-height: 100vh;
+}
+
+.jt-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.24), transparent 80%);
+}
+
+.jt-panel {
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-line);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px);
+}
+
+.jt-panel-strong {
+  background: var(--jt-surface-strong);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+.jt-nav-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border: 1px solid rgba(255, 255, 255, 0.74);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+}
+
+.jt-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.625rem 0.95rem;
+  border-radius: 0.9rem;
+  color: #334155;
+  font-size: 0.92rem;
+  font-weight: 700;
+  transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.jt-nav-link:hover {
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--jt-ink);
+}
+
+.jt-nav-link-active {
+  background: linear-gradient(135deg, var(--jt-deep), var(--jt-ocean));
+  color: white;
+  box-shadow: 0 14px 28px rgba(8, 47, 73, 0.26);
+}
+
+.jt-orbit-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.jt-orbit-card::before {
+  content: "";
+  position: absolute;
+  inset: -35% auto auto 60%;
+  width: 150px;
+  height: 150px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.32), transparent 70%);
+  pointer-events: none;
+}
+
+.jt-flow-line {
+  position: relative;
+}
+
+.jt-flow-line::after {
+  content: "";
+  position: absolute;
+  top: 1.4rem;
+  left: calc(100% - 1rem);
+  width: calc(100% + 0.75rem);
+  border-top: 1px dashed rgba(14, 165, 233, 0.35);
+}
+
+@media (max-width: 1023px) {
+  .jt-flow-line::after {
+    display: none;
+  }
+}
+
+.jt-grid-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.jt-grid-glow::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -35% auto;
+  width: 220px;
+  height: 220px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.2), transparent 66%);
+  pointer-events: none;
+}

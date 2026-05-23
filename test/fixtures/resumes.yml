@@ -1,11 +1,13 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  title: MyString
+  title: Backend Resume
   file_url: MyString
+  extracted_text: Ruby on Rails developer with PostgreSQL, APIs, Docker, React, and testing experience.
   user: one
 
 two:
-  title: MyString
+  title: Data Resume
   file_url: MyString
+  extracted_text: Python and SQL analyst with dashboards and internship experience.
   user: two
