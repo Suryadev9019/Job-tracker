@@ -11,6 +11,10 @@ class ResumeJobSearchService
     project projects professional professionals strong skills skill remote
     applications application technology technologies tools tool
   ].freeze
+  TECH_ROLE_TERMS = (
+    Resume::TARGET_COMPETENCIES.values.flatten +
+    %w[java spring kotlin android software programmer coding fullstack qa sdet]
+  ).uniq.freeze
 
   def initialize(resume:, page_limit: DEFAULT_PAGE_LIMIT, result_limit: DEFAULT_RESULT_LIMIT)
     @resume = resume
@@ -76,6 +80,7 @@ class ResumeJobSearchService
 
   def rank_jobs(jobs, keywords)
     resume_terms = build_resume_terms(keywords)
+    technical_resume_terms = resume_terms & TECH_ROLE_TERMS
     location_terms = Job.extract_terms(resume.user.city, min_len: 3, limit: 3)
 
     jobs.filter_map do |job|
@@ -85,9 +90,12 @@ class ResumeJobSearchService
       tag_matches = matched_terms(normalized_job[:tags].join(" "), resume_terms)
       location_matches = matched_terms(normalized_job[:location], location_terms)
       matched_keywords = (title_matches + description_matches + tag_matches).uniq
+      technical_job_matches = matched_terms(technical_job_text(normalized_job), TECH_ROLE_TERMS)
+      technical_overlap = matched_keywords & technical_job_matches
 
       next if matched_keywords.empty?
       next if weak_match?(title_matches, description_matches, tag_matches, matched_keywords)
+      next if mismatched_technical_job?(technical_job_matches, technical_resume_terms, technical_overlap)
 
       score = (title_matches.size * 5) + (tag_matches.size * 4) + (description_matches.size * 2) + location_matches.size
 
@@ -127,6 +135,17 @@ class ResumeJobSearchService
     return false if tag_matches.any?
 
     description_matches.size < 2 || matched_keywords.size < 2
+  end
+
+  def technical_job_text(job)
+    [job[:title], job[:tags].join(" "), job[:description]].join(" ").downcase
+  end
+
+  def mismatched_technical_job?(technical_job_matches, technical_resume_terms, technical_overlap)
+    return false if technical_job_matches.empty?
+    return false if technical_overlap.any?
+
+    technical_resume_terms.empty?
   end
 
   def plain_text(text)
