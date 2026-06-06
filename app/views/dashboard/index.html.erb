@@ -141,13 +141,22 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="text-2xl font-black tracking-tight text-slate-950">Applications Overview</h2>
-        <p class="mt-1 text-sm text-slate-500">Last 30 days of application activity and interview movement.</p>
+        <p class="mt-1 text-sm text-slate-500">
+          <%= @overview_preview ? "Preview trend shown until you add real application activity." : "Last 30 days of application activity and interview movement." %>
+        </p>
       </div>
-      <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">30-Day Trend</span>
+      <span class="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">
+        <%= @overview_preview ? "Preview Trend" : "30-Day Trend" %>
+      </span>
     </div>
 
-    <% if @applications_over_time.values.any?(&:positive?) || @interviews_over_time.values.any?(&:positive?) %>
-      <div class="rounded-2xl border border-slate-200 bg-white/70 p-3">
+    <div class="rounded-2xl border border-slate-200 bg-white/70 p-3">
+      <% if @overview_preview %>
+        <div class="mb-3 rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm font-medium text-cyan-900">
+          This is sample trend data so the dashboard does not look empty before you add jobs.
+        </div>
+      <% end %>
+
         <%= line_chart [
           { name: "Applications", data: @applications_over_time },
           { name: "Interviews", data: @interviews_over_time }
@@ -174,13 +183,7 @@
             }
           }
         } %>
-      </div>
-    <% else %>
-      <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
-        <p class="text-lg font-semibold text-slate-900">No chart data yet</p>
-        <p class="mt-2 text-sm text-slate-500">Add a few applications and interview updates to see trend lines here.</p>
-      </div>
-    <% end %>
+    </div>
   </section>
 
   <section class="jt-panel mt-8 rounded-[2rem] p-5 sm:p-6">
