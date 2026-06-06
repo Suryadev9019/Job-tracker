@@ -97,4 +97,18 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
     assert_equal [], result[:jobs]
     assert_match(/Resume text is required/, result[:error])
   end
+
+  test "rejects non-resume documents before job search" do
+    resume = resumes(:one)
+    resume.extracted_text = <<~TEXT
+      Annual library inventory report with shelving updates, budget requests, and committee approvals.
+      This file tracks textbooks, furniture, and facility maintenance.
+    TEXT
+
+    result = ResumeJobSearchService.new(resume: resume).call
+
+    assert_equal [], result[:jobs]
+    assert_equal [], result[:keywords]
+    assert_match(/Upload a real resume/, result[:error])
+  end
 end

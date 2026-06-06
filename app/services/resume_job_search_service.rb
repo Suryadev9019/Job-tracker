@@ -21,6 +21,7 @@ class ResumeJobSearchService
   def call
     keywords = resume.job_search_keywords(limit: 12)
     return { jobs: [], keywords: keywords, error: "Resume text is required before searching live jobs." } if resume.extracted_text.blank?
+    return { jobs: [], keywords: keywords, error: "Upload a real resume with readable skills and experience before searching jobs." } unless resume.searchable_for_jobs?
 
     ranked_jobs = rank_jobs(fetch_jobs, keywords)
     error = "No live job matches found for this resume right now." if ranked_jobs.empty?

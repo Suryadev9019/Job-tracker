@@ -44,4 +44,44 @@ class ResumeTest < ActiveSupport::TestCase
     assert result[:keyword_score].between?(0, 100)
     assert_includes result[:suggestions].join(" "), "metrics"
   end
+
+  test "non-resume text is flagged and excluded from matching" do
+    resume = resumes(:one)
+    resume.extracted_text = <<~TEXT
+      Quarterly procurement report for campus facilities and budget approvals.
+      This document summarizes vendor invoices, furniture replacement, and committee notes.
+      The board reviewed maintenance schedules and classroom equipment purchases.
+    TEXT
+
+    result = resume.analysis
+
+    assert_operator result[:overall_score], :<=, 20
+    assert_equal 0, result[:keyword_score]
+    assert_includes result[:suggestions].first, "does not look like a resume"
+    assert_equal 0, resume.resume_rating[:score]
+    assert_empty resume.matched_jobs
+    assert_empty resume.job_search_keywords
+    assert_not resume.searchable_for_jobs?
+  end
+
+  test "college receipt style document does not score like a resume" do
+    resume = resumes(:one)
+    resume.extracted_text = <<~TEXT
+      ABC College Fee Receipt
+      Student Name: Ravi Kumar
+      Receipt Number: 2026-1044
+      Academic Year: 2026
+      Tuition Fee Paid for Semester 4
+      Amount Received: 45,000
+      Payment Mode: UPI
+      Office Copy for Accounts Department
+    TEXT
+
+    result = resume.analysis
+
+    assert_operator result[:overall_score], :<=, 20
+    assert_operator result[:quality_score], :<=, 20
+    assert_includes result[:suggestions].first, "does not look like a resume"
+    assert_not resume.searchable_for_jobs?
+  end
 end

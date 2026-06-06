@@ -29,22 +29,28 @@ class Resume < ApplicationRecord
 
   SECTION_KEYWORDS = {
     summary: %w[summary profile objective],
-    experience: %w[experience employment work],
-    education: %w[education university college degree],
-    skills: %w[skills technologies tools],
+    experience: ["experience", "work experience", "employment history", "professional experience"],
+    education: ["education", "academic background", "qualifications"],
+    skills: ["skills", "technical skills", "core skills", "technologies"],
     projects: %w[projects portfolio],
     certifications: %w[certification certifications]
   }.freeze
 
+  EXTRACTION_ERROR_PREFIXES = [
+    "could not extract resume text",
+    "extraction failed:",
+    "unsupported file type"
+  ].freeze
+
   def analysis(target_keywords: [])
     text = extracted_text.to_s
+    return empty_analysis if text.blank?
+
     normalized = text.downcase
     words = normalized.scan(/\b[a-z0-9\+#]+\b/)
     word_count = words.size
 
-    section_hits = SECTION_KEYWORDS.each_with_object({}) do |(section, terms), acc|
-      acc[section] = terms.any? { |term| normalized.include?(term) }
-    end
+    section_hits = detect_sections(normalized)
 
     target_profile = build_target_profile(target_keywords)
     action_verb_hits = ACTION_VERBS.count { |verb| normalized.include?(verb) }
@@ -80,8 +86,24 @@ class Resume < ApplicationRecord
     ).round
 
     overall_score = ((quality_score * 0.65) + (alignment[:score] * 0.35)).round
+    resume_signal_score = resume_signal_score(
+      word_count: word_count,
+      section_hits: section_hits,
+      unique_skill_hits: unique_skill_hits,
+      email_present: email_present,
+      phone_present: phone_present,
+      linkedin_present: linkedin_present,
+      action_verb_hits: action_verb_hits
+    )
+    contact_present = email_present || phone_present || linkedin_present
 
-    {
+    if unusable_resume_text?(word_count: word_count, resume_signal_score: resume_signal_score, contact_present: contact_present, section_hits: section_hits, skill_hits: unique_skill_hits)
+      quality_score = [quality_score, 20].min
+      overall_score = [overall_score, 20].min
+      alignment = { score: 0, matched_terms: [], missing_terms: [], focus_areas: [] }
+    end
+
+    result = {
       overall_score: overall_score,
       quality_score: quality_score,
       keyword_score: alignment[:score],
@@ -99,6 +121,7 @@ class Resume < ApplicationRecord
         clarity_score: clarity_score,
         impact_score: impact_score,
         skills_score: skills_score,
+        resume_signal_score: resume_signal_score,
         alignment_focus: alignment[:focus_areas],
         email_present: email_present,
         phone_present: phone_present,
@@ -120,10 +143,17 @@ class Resume < ApplicationRecord
         }
       )
     }
+
+    if unusable_resume_text?(word_count: word_count, resume_signal_score: resume_signal_score, contact_present: contact_present, section_hits: section_hits, skill_hits: unique_skill_hits)
+      result[:suggestions].unshift("This file does not look like a resume. Upload a resume with contact details, skills, and experience sections.")
+      result[:suggestions] = result[:suggestions].uniq.first(6)
+    end
+
+    result
   end
 
   def resume_rating
-    return { score: 0, skills: [], suggestions: [] } if extracted_text.blank?
+    return { score: 0, skills: [], suggestions: ["Upload a PDF or DOCX resume with readable text."] } unless searchable_for_jobs?
 
     text = extracted_text.downcase
 
@@ -152,7 +182,7 @@ class Resume < ApplicationRecord
   end
 
   def matched_jobs
-    return [] if extracted_text.blank?
+    return [] unless searchable_for_jobs?
 
     text = extracted_text.downcase
 
@@ -174,13 +204,71 @@ class Resume < ApplicationRecord
   end
 
   def job_search_keywords(limit: 8)
-    return [] if extracted_text.blank?
+    return [] unless searchable_for_jobs?
 
     normalized = extracted_text.downcase
     prioritized_terms = DEFAULT_KEYWORDS.select { |keyword| normalized.include?(keyword) }
     extracted_terms = Job.extract_terms(extracted_text, min_len: 3, limit: limit * 3)
 
     (prioritized_terms + extracted_terms).uniq.first(limit)
+  end
+
+  private
+
+  def empty_analysis
+    {
+      overall_score: 0,
+      quality_score: 0,
+      keyword_score: 0,
+      keyword_hits: [],
+      missing_keywords: [],
+      analysis_mode: "rubric",
+      quality_checks: {
+        word_count: 0,
+        sections_found: SECTION_KEYWORDS.keys.index_with(false),
+        action_verb_hits: 0,
+        impact_hits: 0,
+        metric_mentions: 0,
+        detected_skills: [],
+        bullets_count: 0,
+        clarity_score: 0,
+        impact_score: 0,
+        skills_score: 0,
+        resume_signal_score: 0,
+        alignment_focus: [],
+        email_present: false,
+        phone_present: false,
+        linkedin_present: false
+      },
+      suggestions: ["Upload a PDF or DOCX resume with readable text."]
+    }
+  end
+
+  public
+
+  def searchable_for_jobs?
+    return false if extracted_text.blank?
+
+    normalized = extracted_text.to_s.downcase.strip
+    return false if extraction_error_text?(normalized)
+
+    words = normalized.scan(/\b[a-z0-9\+#]+\b/)
+    section_hits = detect_sections(normalized)
+    skill_hits = detected_skills(normalized)
+    contact_present = normalized.match?(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i) ||
+      normalized.match?(/(\+?\d[\d\-\s]{8,}\d)/) ||
+      normalized.include?("linkedin.com")
+    signal_score = resume_signal_score(
+      word_count: words.size,
+      section_hits: section_hits,
+      unique_skill_hits: skill_hits,
+      email_present: normalized.match?(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i),
+      phone_present: normalized.match?(/(\+?\d[\d\-\s]{8,}\d)/),
+      linkedin_present: normalized.include?("linkedin.com"),
+      action_verb_hits: ACTION_VERBS.count { |verb| normalized.include?(verb) }
+    )
+
+    !unusable_resume_text?(word_count: words.size, resume_signal_score: signal_score, contact_present: contact_present, section_hits: section_hits, skill_hits: skill_hits)
   end
 
   private
@@ -272,6 +360,48 @@ class Resume < ApplicationRecord
     ideas << "Add a phone number." unless contact_flags[:phone_present]
     ideas << "Add a LinkedIn profile URL." unless contact_flags[:linkedin_present]
     ideas.first(6)
+  end
+
+  def detect_sections(normalized_text)
+    SECTION_KEYWORDS.each_with_object({}) do |(section, terms), acc|
+      acc[section] = terms.any? { |term| section_heading_present?(normalized_text, term) }
+    end
+  end
+
+  def section_heading_present?(normalized_text, term)
+    pattern = /
+      (^|\n)\s*
+      #{Regexp.escape(term)}
+      \s*[:\-]?\s*
+      ($|\n)
+    /x
+
+    normalized_text.match?(pattern)
+  end
+
+  def extraction_error_text?(normalized_text)
+    EXTRACTION_ERROR_PREFIXES.any? { |prefix| normalized_text.start_with?(prefix) }
+  end
+
+  def resume_signal_score(word_count:, section_hits:, unique_skill_hits:, email_present:, phone_present:, linkedin_present:, action_verb_hits:)
+    score = 0
+    score += 1 if word_count.between?(60, 2200)
+    score += 1 if [email_present, phone_present, linkedin_present].any?
+    score += 1 if section_hits.values.count(true) >= 2
+    score += 1 if section_hits[:experience] || section_hits[:skills] || section_hits[:education]
+    score += 1 if unique_skill_hits.size >= 2
+    score += 1 if action_verb_hits >= 2
+    score
+  end
+
+  def unusable_resume_text?(word_count:, resume_signal_score:, contact_present: false, section_hits: {}, skill_hits: [])
+    core_sections = [section_hits[:experience], section_hits[:education], section_hits[:skills], section_hits[:projects]].count(true)
+
+    word_count < 30 ||
+      word_count > 2500 ||
+      resume_signal_score < 4 ||
+      (!contact_present && core_sections < 2) ||
+      (core_sections.zero? && skill_hits.size < 2)
   end
 
   def file_presence_and_type
