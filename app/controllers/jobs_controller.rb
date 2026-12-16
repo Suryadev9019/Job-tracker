@@ -9,12 +9,7 @@ class JobsController < ApplicationController
     @selected_resume = @resumes.find_by(id: params[:resume_id]) if params[:resume_id].present?
 
     jobs_scope = current_user.jobs.order(created_at: :desc)
-    if @search.present?
-      jobs_scope = jobs_scope.where(
-        "title ILIKE :q OR company ILIKE :q OR location ILIKE :q OR description ILIKE :q",
-        q: "%#{@search}%"
-      )
-    end
+    jobs_scope = Job.search(jobs_scope, @search)
     if @status_filter.present? && @status_filter.downcase != "all"
       jobs_scope = jobs_scope.where("LOWER(status) = ?", @status_filter.downcase)
     end

@@ -12,6 +12,43 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "should filter jobs by search query" do
+    @job.update!(notes: "Strong Rails API experience")
+    other_job = @user.jobs.create!(
+      title: "Customer Support Associate",
+      company: "Delta Helpdesk",
+      location: "Mumbai",
+      description: "Client operations and ticket triage",
+      status: "pending",
+      applied_on: Date.current
+    )
+
+    get jobs_path, params: { search: "rails" }
+
+    assert_response :success
+    assert_includes response.body, @job.title
+    assert_not_includes response.body, other_job.title
+  end
+
+  test "should filter jobs by company and location search query" do
+    remote_job = @user.jobs.create!(
+      title: "Operations Analyst",
+      company: "Nimbus Labs",
+      location: "Hyderabad",
+      description: "Reporting and analytics",
+      status: "pending",
+      applied_on: Date.current
+    )
+
+    get jobs_path, params: { search: "nimbus" }
+    assert_response :success
+    assert_includes response.body, remote_job.title
+
+    get jobs_path, params: { search: "hyderabad" }
+    assert_response :success
+    assert_includes response.body, remote_job.title
+  end
+
   test "should get show" do
     get job_path(@job)
     assert_response :success

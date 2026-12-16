@@ -4,6 +4,25 @@ class Job < ApplicationRecord
 
   validates :title , :company, :location,  presence: true
 
+  def self.search(scope, query)
+    normalized_query = query.to_s.strip.downcase
+    return scope if normalized_query.blank?
+
+    escaped_query = "%#{sanitize_sql_like(normalized_query)}%"
+
+    scope.where(
+      <<~SQL.squish,
+        LOWER(title) LIKE :query
+        OR LOWER(company) LIKE :query
+        OR LOWER(location) LIKE :query
+        OR LOWER(COALESCE(description, '')) LIKE :query
+        OR LOWER(COALESCE(notes, '')) LIKE :query
+        OR LOWER(COALESCE(status, '')) LIKE :query
+      SQL
+      query: escaped_query
+    )
+  end
+
   def self.rank_by_resume(scope, resume_text, search_query: nil)
     resume_terms = extract_terms(resume_text, min_len: 4, limit: 100)
     query_terms = extract_terms(search_query, min_len: 2, limit: 20)
