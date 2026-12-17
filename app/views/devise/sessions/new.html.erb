@@ -1,91 +1,47 @@
 <% content_for :title, "Log In | Job Tracker" %>
 
-<section class="relative overflow-hidden px-4 py-10 sm:px-6 lg:px-8">
-  <div class="absolute inset-x-0 top-0 -z-10 h-64 bg-[radial-gradient(circle_at_top,rgba(14,165,233,0.22),transparent_58%)]"></div>
-
-  <div class="mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-6xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr]">
-    <div class="jt-panel jt-orbit-card hidden rounded-[2rem] p-8 lg:block xl:p-10">
-      <div class="max-w-xl">
-        <p class="mb-4 inline-flex rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-xs font-black uppercase tracking-[0.28em] text-cyan-700">
-          Job search cockpit
-        </p>
-        <h1 class="max-w-lg text-4xl font-black tracking-tight text-slate-950 xl:text-5xl">
-          Start Tracking Your Jobs
-        </h1>
-        <p class="mt-5 max-w-lg text-base leading-7 text-slate-600 xl:text-lg">
-          Track , Improve and Grow
-        </p>
-      </div>
-
-      <div class="mt-10 grid gap-4 sm:grid-cols-3">
-        <div class="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg shadow-cyan-100/60">
-          <p class="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500">Pipeline</p>
-          <p class="mt-3 text-3xl font-black text-slate-950">Jobs</p>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Capture roles, application dates, and status changes in one place.</p>
-        </div>
-        <div class="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg shadow-emerald-100/60">
-          <p class="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500">Resume</p>
-          <p class="mt-3 text-3xl font-black text-slate-950">Ready</p>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Store tailored resumes and keep them tied to each opportunity.</p>
-        </div>
-        <div class="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-lg shadow-amber-100/60">
-          <p class="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500">Focus</p>
-          <p class="mt-3 text-3xl font-black text-slate-950">Clear</p>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Review your search from a cleaner dashboard instead of scattered notes.</p>
-        </div>
-      </div>
+<section class="flex min-h-screen items-center justify-center px-4 py-12">
+  <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <div class="mb-6">
+      <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">JT</div>
+      <h1 class="text-xl font-bold tracking-tight text-slate-900">Sign in to Job Tracker</h1>
+      <p class="mt-1 text-sm text-slate-500">Track applications, resumes, and interviews.</p>
     </div>
 
-    <div class="jt-panel-strong rounded-[2rem] p-6 shadow-2xl shadow-slate-200/70 sm:p-8 xl:p-10">
-      <div class="mb-8">
-        <div class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-950 via-cyan-700 to-emerald-500 text-lg font-black text-white shadow-lg shadow-cyan-200/70">
-          JT
-        </div>
-        <p class="text-sm font-black uppercase tracking-[0.28em] text-slate-500">Welcome back</p>
-        <h2 class="mt-3 text-3xl font-black tracking-tight text-slate-950">Log in to your workspace</h2>
-        <p class="mt-3 text-sm leading-6 text-slate-600">
-          Pick up where you left off and keep your search pipeline moving.
-        </p>
+    <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-4" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+
+      <div>
+        <%= f.label :email, class: "jt-form-label" %>
+        <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com", class: "jt-form-input mt-1" %>
       </div>
 
-      <%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "space-y-5" }) do |f| %>
-        <%= render "devise/shared/error_messages", resource: resource %>
-
-        <div>
-          <%= f.label :email, class: "mb-2 block text-sm font-bold text-slate-700" %>
-          <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com", class: "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100" %>
+      <div>
+        <div class="flex items-center justify-between">
+          <%= f.label :password, class: "jt-form-label" %>
+          <% if devise_mapping.recoverable? %>
+            <%= link_to "Forgot password?", new_password_path(resource_name), class: "text-xs font-medium text-slate-500 hover:text-slate-900" %>
+          <% end %>
         </div>
+        <%= f.password_field :password, autocomplete: "current-password", placeholder: "••••••••", class: "jt-form-input mt-1" %>
+      </div>
 
-        <div>
-          <div class="mb-2 flex items-center justify-between gap-3">
-            <%= f.label :password, class: "block text-sm font-bold text-slate-700" %>
-            <% if devise_mapping.recoverable? %>
-              <%= link_to "Forgot password?", new_password_path(resource_name), class: "text-sm font-semibold text-cyan-700 transition hover:text-cyan-900" %>
-            <% end %>
-          </div>
-          <%= f.password_field :password, autocomplete: "current-password", placeholder: "Enter your password", class: "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-cyan-500 focus:ring-4 focus:ring-cyan-100" %>
-        </div>
-
-        <% if devise_mapping.rememberable? %>
-          <label class="flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 px-4 py-3 text-sm font-medium text-slate-600">
-            <%= f.check_box :remember_me, class: "h-4 w-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500" %>
-            <span>Keep me signed in on this device</span>
-          </label>
-        <% end %>
-
-        <div class="pt-2">
-          <%= f.submit "Log In", class: "w-full rounded-2xl bg-gradient-to-r from-slate-950 via-cyan-800 to-emerald-600 px-4 py-3 text-sm font-black uppercase tracking-[0.22em] text-white shadow-xl shadow-cyan-200/70 transition hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-cyan-200/90" %>
-        </div>
+      <% if devise_mapping.rememberable? %>
+        <label class="flex items-center gap-2 text-sm text-slate-600">
+          <%= f.check_box :remember_me, class: "h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" %>
+          <span>Remember me</span>
+        </label>
       <% end %>
 
-      <div class="mt-4">
-        <%= button_to "Try 1-Click Demo Account", demo_login_path, method: :post, class: "w-full cursor-pointer rounded-2xl border border-cyan-200 bg-cyan-50/80 px-4 py-3 text-sm font-bold text-cyan-900 transition hover:bg-cyan-100" %>
-        <p class="mt-2 text-center text-xs text-slate-500">Explore with pre-loaded jobs, analytics, and resume analysis — no signup needed.</p>
-      </div>
+      <%= f.submit "Log In", class: "w-full cursor-pointer rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800" %>
+    <% end %>
 
-      <div class="mt-6 border-t border-slate-200 pt-6">
-        <%= render "devise/shared/links" %>
-      </div>
+    <div class="mt-3">
+      <%= button_to "Try Demo Account", demo_login_path, method: :post, class: "w-full cursor-pointer rounded-lg border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100" %>
+    </div>
+
+    <div class="mt-6 border-t border-slate-200 pt-4 text-sm text-slate-600">
+      <%= render "devise/shared/links" %>
     </div>
   </div>
 </section>
