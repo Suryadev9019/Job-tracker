@@ -91,8 +91,8 @@ class DemoSessionsController < ApplicationController
         - Improved page responsiveness and streamlined testing workflows across the codebase.
 
         Projects
-        Job Application Tracker (Rails 8, PostgreSQL, Tailwind CSS, Kamal, Docker)
-        - Built a full-stack application tracking pipeline with analytics dashboard, PDF/DOCX resume parsing, and live job matching.
+        Jobtogether (Rails 8, PostgreSQL, Tailwind CSS, Gemini AI, Kamal, Docker)
+        - Built a full-stack application tracking pipeline with analytics dashboard, PDF/DOCX resume parsing, Gemini AI resume coaching, and live job matching.
         - Deployed with zero-downtime Kamal 2 containers and automatic Let's Encrypt HTTPS on an ARM64 Ubuntu Linux VM.
 
         Skills
