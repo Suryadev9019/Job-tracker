@@ -9,6 +9,7 @@ servers:
   web:
     hosts:
       - 129.225.78.4
+    proxy: false
     options:
       network: dokploy-network
     labels:
@@ -18,9 +19,6 @@ servers:
       traefik.http.routers.jobtogether.entrypoints: websecure
       traefik.http.routers.jobtogether.tls.certresolver: letsencrypt
       traefik.http.services.jobtogether.loadbalancer.server.port: 80
-
-# Disabled because Dokploy's Traefik already manages ports 80/443 and Let's Encrypt SSL
-proxy: false
 
 # GitHub Container Registry (ghcr.io)
 registry:
