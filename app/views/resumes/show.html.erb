@@ -1,297 +1,172 @@
-<div class="w-full px-4 py-10">
-  <div class="mx-auto max-w-7xl space-y-6">
-    <section class="jt-panel jt-grid-glow overflow-hidden rounded-[2rem] px-6 py-8 sm:px-8">
-      <div class="flex flex-wrap items-start justify-between gap-5">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-[0.28em] text-emerald-700">Analysis Deck</p>
-        <h1 class="mt-3 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">Resume Analysis</h1>
-        <p class="mt-3 text-sm leading-6 text-slate-600">
-          <%= @resume.title.presence || @resume.file&.filename&.to_s || "Uploaded resume" %>
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <%= link_to "All Resumes", resumes_path, class: "rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" %>
-        <%= link_to "Upload New", new_resume_path, class: "rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-slate-300/60 transition hover:bg-slate-800" %>
-        <%= link_to "Find Live Jobs", resume_path(@resume, search_jobs: true), class: "rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-emerald-200/70 transition hover:bg-emerald-700" %>
-        <%= button_to "Remove Resume", resume_path(@resume), method: :delete, data: { turbo_confirm: "Remove this resume and its related application links?" }, class: "rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100" %>
-      </div>
-      </div>
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+  <div class="mb-4">
+    <%= link_to "← Back to Resumes", resumes_path, class: "text-sm font-medium text-slate-500 hover:text-slate-900" %>
+  </div>
 
-      <div class="mt-8 grid gap-4 md:grid-cols-3">
-      <div class="jt-panel-strong rounded-[1.6rem] p-5">
-        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Overall Score</p>
-        <p class="mt-3 text-5xl font-black tracking-tight text-slate-950"><%= @analysis[:overall_score] %><span class="text-xl text-slate-500">/100</span></p>
-        <p class="mt-2 text-sm text-slate-600">Combined view of quality and role alignment.</p>
-      </div>
-      <div class="rounded-[1.6rem] border border-emerald-200/70 bg-emerald-50/90 p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-emerald-800">Resume Quality</p>
-        <p class="mt-3 text-5xl font-black tracking-tight text-emerald-950"><%= @analysis[:quality_score] %><span class="text-xl text-emerald-700">/100</span></p>
-        <p class="mt-2 text-sm text-emerald-800">Structure, clarity, impact, and completeness.</p>
-      </div>
-      <div class="rounded-[1.6rem] border border-amber-200/70 bg-amber-50/90 p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-amber-800">Target Alignment</p>
-        <p class="mt-3 text-5xl font-black tracking-tight text-amber-950"><%= @analysis[:keyword_score] %><span class="text-xl text-amber-700">/100</span></p>
-        <p class="mt-2 text-sm text-amber-800">Fit against detected role direction and capabilities.</p>
-      </div>
+  <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        <%= @resume.title.presence || @resume.file&.filename&.to_s || "Resume" %>
+      </h1>
+      <p class="mt-1 text-xs text-slate-500">Uploaded <%= @resume.created_at.strftime("%b %d, %Y") %></p>
     </div>
-    </section>
-
-    <div class="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-      <div class="space-y-6">
-      <div class="jt-panel rounded-[1.8rem] p-6">
-        <h2 class="text-lg font-bold text-slate-900">Role Alignment Insights</h2>
-        <p class="mt-2 text-sm text-slate-600">
-          This score uses structure, experience signals, measurable impact, skills coverage, and role alignment instead of simple keyword counting.
-        </p>
-
-        <div class="mt-4">
-          <p class="text-sm font-semibold text-emerald-700">Matched strengths (<%= @analysis[:keyword_hits].size %>)</p>
-          <p class="mt-1 text-sm text-slate-700"><%= @analysis[:keyword_hits].presence&.join(", ") || "No matched keywords yet." %></p>
-        </div>
-
-        <div class="mt-4">
-          <p class="text-sm font-semibold text-rose-700">Missing evidence areas (<%= @analysis[:missing_keywords].size %>)</p>
-          <p class="mt-1 text-sm text-slate-700"><%= @analysis[:missing_keywords].presence&.first(20)&.join(", ") || "Great coverage for the selected role direction." %></p>
-        </div>
-
-        <% if checks = @analysis[:quality_checks] %>
-          <div class="mt-4">
-            <p class="text-sm font-semibold text-slate-900">Detected focus areas</p>
-            <p class="mt-1 text-sm text-slate-700"><%= checks[:alignment_focus].presence&.join(", ") || "General profile" %></p>
-          </div>
-        <% end %>
-      </div>
-
-      <div class="jt-panel rounded-[1.8rem] p-6">
-      <h2 class="text-lg font-bold text-slate-900">Suggestions To Improve</h2>
-      <ul class="mt-4 space-y-3 text-sm leading-6 text-slate-700">
-        <% @analysis[:suggestions].each do |idea| %>
-          <li class="rounded-2xl border border-slate-200 bg-white/70 px-4 py-3"><%= idea %></li>
-        <% end %>
-      </ul>
+    <div class="flex flex-wrap items-center gap-2">
+      <%= link_to "Find Live Jobs", resume_path(@resume, search_jobs: true), class: "rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800" %>
+      <%= link_to "Upload New", new_resume_path, class: "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+      <%= button_to "Delete", resume_path(@resume), method: :delete, data: { turbo_confirm: "Delete this resume?" }, form: { class: "inline" }, class: "cursor-pointer rounded-lg border border-rose-200 bg-white px-3.5 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50" %>
     </div>
+  </div>
 
-      <div class="jt-panel rounded-[1.8rem] p-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Live Job Search Signals</h2>
-          <p class="mt-1 text-sm text-slate-600">The analyzer extracts these terms to rank live jobs from the public API.</p>
-        </div>
-      </div>
-
-      <% if @job_search_keywords.present? %>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <% @job_search_keywords.each do |keyword| %>
-            <span class="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-sm font-semibold text-cyan-800"><%= keyword %></span>
-          <% end %>
-        </div>
-      <% else %>
-        <p class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-          Upload a resume with extractable text to generate search terms.
-        </p>
-      <% end %>
+  <section class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Overall Score</p>
+      <p class="mt-1.5 text-2xl font-bold text-slate-900"><%= @analysis[:overall_score] %><span class="text-sm font-normal text-slate-400">/100</span></p>
     </div>
-
-      <div class="jt-panel rounded-[1.8rem] p-6">
-      <h2 class="text-lg font-bold text-slate-900">Extracted Resume Text</h2>
-      <div class="mt-4 max-h-[420px] overflow-y-auto rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-800 whitespace-pre-wrap">
-        <%= @resume.extracted_text.presence || "No text extracted from this resume." %>
-      </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Quality</p>
+      <p class="mt-1.5 text-2xl font-bold text-emerald-700"><%= @analysis[:quality_score] %><span class="text-sm font-normal text-slate-400">/100</span></p>
     </div>
-      </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Role Alignment</p>
+      <p class="mt-1.5 text-2xl font-bold text-slate-900"><%= @analysis[:keyword_score] %><span class="text-sm font-normal text-slate-400">/100</span></p>
+    </div>
+  </section>
 
-      <div class="space-y-6">
-      <div class="jt-panel rounded-[1.8rem] p-6">
-        <h2 class="text-lg font-bold text-slate-900">Quality Checklist</h2>
-        <% checks = @analysis[:quality_checks] %>
-        <div class="mt-5 grid gap-3 sm:grid-cols-2">
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Words</p><p class="mt-2 text-2xl font-black text-slate-950"><%= checks[:word_count] %></p></div>
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Bullet Points</p><p class="mt-2 text-2xl font-black text-slate-950"><%= checks[:bullets_count] %></p></div>
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Action Verbs</p><p class="mt-2 text-2xl font-black text-slate-950"><%= checks[:action_verb_hits] %></p></div>
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Metrics</p><p class="mt-2 text-2xl font-black text-slate-950"><%= checks[:metric_mentions] %></p></div>
-        </div>
+  <% checks = @analysis[:quality_checks] %>
 
-        <ul class="mt-5 space-y-3 text-sm text-slate-700">
-          <li class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white/60 px-4 py-3"><span>Impact statements</span><span class="font-semibold"><%= checks[:impact_hits] %></span></li>
-          <li class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white/60 px-4 py-3"><span>Email present</span><span class="font-semibold"><%= checks[:email_present] ? "Yes" : "No" %></span></li>
-          <li class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white/60 px-4 py-3"><span>Phone present</span><span class="font-semibold"><%= checks[:phone_present] ? "Yes" : "No" %></span></li>
-          <li class="flex items-center justify-between rounded-2xl border border-slate-200 bg-white/60 px-4 py-3"><span>LinkedIn present</span><span class="font-semibold"><%= checks[:linkedin_present] ? "Yes" : "No" %></span></li>
-        </ul>
-
-        <div class="mt-4">
-          <p class="text-sm font-semibold text-slate-900">Sections detected</p>
-          <div class="mt-2 flex flex-wrap gap-2">
-            <% checks[:sections_found].each do |section, found| %>
-              <span class="rounded-full px-3 py-1 text-xs font-semibold <%= found ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' %>">
-                <%= section.to_s.capitalize %>
-              </span>
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <div class="space-y-5">
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-sm font-semibold text-slate-900">Suggestions</h2>
+        <% if @analysis[:suggestions].present? %>
+          <ul class="mt-3 space-y-2 text-sm text-slate-700">
+            <% @analysis[:suggestions].each do |idea| %>
+              <li class="rounded-lg bg-slate-50 px-3 py-2"><%= idea %></li>
             <% end %>
-          </div>
-        </div>
-
-        <div class="mt-4">
-          <p class="text-sm font-semibold text-slate-900">Detected skills</p>
-          <div class="mt-2 flex flex-wrap gap-2">
-            <% if checks[:detected_skills].any? %>
-              <% checks[:detected_skills].first(10).each do |skill| %>
-                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"><%= skill %></span>
-              <% end %>
-            <% else %>
-              <span class="text-sm text-slate-500">None yet</span>
-            <% end %>
-          </div>
-        </div>
-      </div>
-      <div class="jt-panel rounded-[1.8rem] p-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-xl font-bold text-slate-900">Live Job Matches</h2>
-          <p class="mt-1 text-sm text-slate-500">Remote jobs ranked against the uploaded resume.</p>
-        </div>
-        <% unless params[:search_jobs].present? %>
-          <%= link_to "Search Now", resume_path(@resume, search_jobs: true), class: "rounded-2xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-slate-300/60 transition hover:bg-slate-800" %>
+          </ul>
+        <% else %>
+          <p class="mt-3 text-sm text-slate-500">No suggestions right now.</p>
         <% end %>
-      </div>
+      </section>
 
-      <% if @job_search_error.present? %>
-        <p class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <%= @job_search_error %>
-        </p>
-      <% elsif @external_job_matches.present? %>
-        <div class="mt-5 grid gap-4 lg:grid-cols-2">
-          <% @external_job_matches.each do |job| %>
-            <div class="rounded-[1.6rem] border border-slate-200 bg-slate-50/90 p-5">
-              <div class="flex items-start justify-between gap-3">
-                <div>
-                  <h3 class="text-lg font-bold text-slate-900"><%= job[:title] %></h3>
-                  <p class="mt-1 text-sm text-slate-600"><%= job[:company_name] %></p>
-                </div>
-                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                  Match <%= job[:score] %>
-                </span>
-              </div>
-
-              <div class="mt-4 space-y-2 text-sm text-slate-600">
-                <p><span class="font-semibold text-slate-800">Location:</span> <%= job[:location] %></p>
-                <p><span class="font-semibold text-slate-800">Remote:</span> <%= job[:remote] ? "Yes" : "No" %></p>
-                <% if job[:posted_at].present? %>
-                  <p><span class="font-semibold text-slate-800">Posted:</span> <%= job[:posted_at] %></p>
-                <% end %>
-                <% if job[:matched_keywords].present? %>
-                  <p><span class="font-semibold text-slate-800">Matched on:</span> <%= job[:matched_keywords].join(", ") %></p>
-                <% end %>
-              </div>
-
-              <% if job[:tags].present? %>
-                <div class="mt-4 flex flex-wrap gap-2">
-                  <% job[:tags].first(6).each do |tag| %>
-                    <span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200"><%= tag %></span>
-                  <% end %>
-                </div>
-              <% end %>
-
-              <div class="mt-5 flex flex-wrap gap-3">
-                <%= link_to "Open Job", job[:url], target: "_blank", rel: "noopener", class: "rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700" %>
-                <%= link_to "Track This Job", new_job_path(job: { title: job[:title], company: job[:company_name], location: job[:location] }), class: "rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50" %>
-              </div>
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-sm font-semibold text-slate-900">Role Alignment</h2>
+        <div class="mt-3 space-y-3 text-sm">
+          <div>
+            <p class="text-xs font-medium text-emerald-700">Matched (<%= @analysis[:keyword_hits].size %>)</p>
+            <p class="mt-1 text-slate-700"><%= @analysis[:keyword_hits].presence&.join(", ") || "None" %></p>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-rose-700">Missing (<%= @analysis[:missing_keywords].size %>)</p>
+            <p class="mt-1 text-slate-600"><%= @analysis[:missing_keywords].presence&.first(15)&.join(", ") || "None" %></p>
+          </div>
+          <% if checks && checks[:alignment_focus].present? %>
+            <div>
+              <p class="text-xs font-medium text-slate-500">Focus Areas</p>
+              <p class="mt-1 text-slate-700"><%= checks[:alignment_focus].join(", ") %></p>
             </div>
           <% end %>
         </div>
-      <% else %>
-        <p class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-          Search live jobs to see resume-based matches here.
-        </p>
-      <% end %>
-    </div>
+      </section>
 
-      <div class="jt-panel rounded-[1.8rem] p-6">
-        <h2 class="text-xl font-bold text-slate-900">Resume Analysis</h2>
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Live Job Matches</h2>
+          <% unless params[:search_jobs].present? %>
+            <%= link_to "Search Now", resume_path(@resume, search_jobs: true), class: "text-xs font-medium text-slate-900 underline" %>
+          <% end %>
+        </div>
 
-        <% if @resume.extracted_text.present? %>
-          <div class="mt-5 grid gap-4 lg:grid-cols-[220px_1fr]">
-            <div class="rounded-2xl border border-cyan-100 bg-cyan-50 p-6 text-center">
-              <p class="text-sm font-semibold uppercase tracking-wide text-cyan-700">Resume Score</p>
-              <p class="mt-3 text-5xl font-black text-cyan-800"><%= @rating[:score] %></p>
-              <p class="text-sm text-cyan-700">out of 100</p>
-            </div>
-
-            <div class="grid gap-4 md:grid-cols-2">
-              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-600">Skills Found</h3>
-                <% if @rating[:skills].present? %>
-                  <div class="mt-3 flex flex-wrap gap-2">
-                    <% @rating[:skills].each do |skill| %>
-                      <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
-                        <%= skill %>
-                      </span>
-                    <% end %>
+        <% if @job_search_error.present? %>
+          <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"><%= @job_search_error %></p>
+        <% elsif @external_job_matches.present? %>
+          <div class="mt-4 space-y-3">
+            <% @external_job_matches.each do |job| %>
+              <div class="rounded-lg border border-slate-200 p-4">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-sm font-semibold text-slate-900"><%= job[:title] %></h3>
+                    <p class="text-xs text-slate-600"><%= job[:company_name] %> · <%= job[:location] %></p>
                   </div>
-                <% else %>
-                  <p class="mt-3 text-sm text-slate-600">No skills detected.</p>
+                  <span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Match <%= job[:score] %></span>
+                </div>
+                <% if job[:matched_keywords].present? %>
+                  <p class="mt-2 text-xs text-slate-500">Matched: <%= job[:matched_keywords].join(", ") %></p>
                 <% end %>
-              </div>
-
-              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <h3 class="text-sm font-semibold uppercase tracking-wide text-slate-600">Suggestions</h3>
-                <% if @rating[:suggestions].present? %>
-                  <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
-                    <% @rating[:suggestions].each do |suggestion| %>
-                      <li><%= suggestion %></li>
-                    <% end %>
-                  </ul>
-                <% else %>
-                  <p class="mt-3 text-sm text-slate-600">No suggestions right now.</p>
-                <% end %>
-              </div>
-            </div>
-          </div>
-        <% else %>
-          <p class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-            No analysis available.
-          </p>
-        <% end %>
-      </div>
-
-      <div class="jt-panel rounded-[1.8rem] p-6">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="text-xl font-bold text-slate-900">Matched Jobs</h2>
-          <p class="text-sm text-slate-500">Top 5 internal matches</p>
-        </div>
-
-        <% if @resume.extracted_text.blank? %>
-          <p class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-            No analysis available.
-          </p>
-        <% elsif @matched_jobs.present? %>
-          <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            <% @matched_jobs.first(5).each do |job| %>
-              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p class="text-lg font-bold text-slate-900"><%= job.title %></p>
-                <p class="mt-1 text-sm text-slate-600"><%= job.company %></p>
-                <div class="mt-4">
-                  <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold <%= case job.status_color
-                    when "amber"
-                      "bg-amber-100 text-amber-800"
-                    when "green"
-                      "bg-emerald-100 text-emerald-800"
-                    when "rose"
-                      "bg-rose-100 text-rose-800"
-                    else
-                      "bg-slate-200 text-slate-700"
-                    end %>">
-                    <%= job.status.presence || "Unknown" %>
-                  </span>
+                <div class="mt-3 flex items-center gap-3 text-xs font-medium">
+                  <%= link_to "Open Job ↗", job[:url], target: "_blank", rel: "noopener", class: "text-slate-900 hover:underline" %>
+                  <%= link_to "Track This Job", new_job_path(job: { title: job[:title], company: job[:company_name], location: job[:location] }), class: "text-slate-600 hover:text-slate-900" %>
                 </div>
               </div>
             <% end %>
           </div>
         <% else %>
-          <p class="mt-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-            No matched jobs found.
-          </p>
+          <p class="mt-3 text-sm text-slate-500">Click "Find Live Jobs" to fetch matching remote roles.</p>
         <% end %>
-      </div>
-      </div>
+      </section>
+
+      <details class="rounded-xl border border-slate-200 bg-white p-5">
+        <summary class="cursor-pointer text-sm font-semibold text-slate-900">Extracted Text</summary>
+        <pre class="mt-3 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-700"><%= @resume.extracted_text.presence || "No text extracted." %></pre>
+      </details>
     </div>
+
+    <aside class="space-y-5">
+      <% if checks %>
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 class="text-sm font-semibold text-slate-900">Checklist</h2>
+          <dl class="mt-3 divide-y divide-slate-100 text-sm">
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Words</dt><dd class="font-medium text-slate-900"><%= checks[:word_count] %></dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Bullet Points</dt><dd class="font-medium text-slate-900"><%= checks[:bullets_count] %></dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Action Verbs</dt><dd class="font-medium text-slate-900"><%= checks[:action_verb_hits] %></dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Metrics</dt><dd class="font-medium text-slate-900"><%= checks[:metric_mentions] %></dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Email</dt><dd class="font-medium text-slate-900"><%= checks[:email_present] ? "Yes" : "No" %></dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">Phone</dt><dd class="font-medium text-slate-900"><%= checks[:phone_present] ? "Yes" : "No" %></dd></div>
+            <div class="flex justify-between py-2"><dt class="text-slate-500">LinkedIn</dt><dd class="font-medium text-slate-900"><%= checks[:linkedin_present] ? "Yes" : "No" %></dd></div>
+          </dl>
+
+          <div class="mt-4">
+            <p class="text-xs font-medium text-slate-500">Sections</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <% checks[:sections_found].each do |section, found| %>
+                <span class="rounded-md px-2 py-0.5 text-xs font-medium <%= found ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-400' %>">
+                  <%= section.to_s.capitalize %>
+                </span>
+              <% end %>
+            </div>
+          </div>
+
+          <% if checks[:detected_skills].any? %>
+            <div class="mt-4">
+              <p class="text-xs font-medium text-slate-500">Detected Skills</p>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                <% checks[:detected_skills].first(12).each do |skill| %>
+                  <span class="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700"><%= skill %></span>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+
+      <% if @matched_jobs.present? %>
+        <section class="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 class="text-sm font-semibold text-slate-900">Top Tracked Matches</h2>
+          <ul class="mt-3 divide-y divide-slate-100 text-sm">
+            <% @matched_jobs.first(5).each do |job| %>
+              <li class="flex items-center justify-between py-2.5">
+                <div>
+                  <%= link_to job.title, job_path(job), class: "font-medium text-slate-900 hover:underline" %>
+                  <p class="text-xs text-slate-500"><%= job.company %></p>
+                </div>
+                <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= status_badge_class(job.status) %>">
+                  <%= job.status.to_s.capitalize.presence || "Pending" %>
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </aside>
   </div>
 </div>
