@@ -1,6 +1,6 @@
 class ResumesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_resume, only: [:show, :destroy]
+  before_action :set_resume, only: [:show, :destroy, :ai_review]
 
   def index
     @resumes = current_user.resumes.includes(file_attachment: :blob).order(created_at: :desc)
@@ -24,6 +24,36 @@ class ResumesController < ApplicationController
   end
 
   def show
+    load_show_data
+    @ai_review = Rails.cache.read(ai_review_cache_key)
+  end
+
+  def ai_review
+    result = GeminiAiService.new.analyze_resume(resume_text: @resume.extracted_text)
+
+    if result[:ok]
+      @ai_review = result[:data]
+      Rails.cache.write(ai_review_cache_key, @ai_review, expires_in: 12.hours)
+      flash.now[:notice] = "AI resume review completed."
+    else
+      @ai_review = Rails.cache.read(ai_review_cache_key)
+      @ai_error = result[:error]
+    end
+
+    load_show_data
+    render :show
+  end
+
+  def destroy
+    resume_name = @resume.title.presence || @resume.file&.filename&.to_s || "Resume"
+    @resume.destroy
+
+    redirect_to resumes_path, notice: "#{resume_name} was removed. Upload a new version to refresh analysis and live job matching."
+  end
+
+  private
+
+  def load_show_data
     @analysis = @resume.analysis
     @rating = @resume.resume_rating
     @matched_jobs = @resume.matched_jobs
@@ -37,14 +67,9 @@ class ResumesController < ApplicationController
     @job_search_error = result[:error]
   end
 
-  def destroy
-    resume_name = @resume.title.presence || @resume.file&.filename&.to_s || "Resume"
-    @resume.destroy
-
-    redirect_to resumes_path, notice: "#{resume_name} was removed. Upload a new version to refresh analysis and live job matching."
+  def ai_review_cache_key
+    "resume_ai_review:#{@resume.id}:#{@resume.updated_at.to_i}"
   end
-
-  private
 
   def set_resume
     @resume = current_user.resumes.find(params[:id])

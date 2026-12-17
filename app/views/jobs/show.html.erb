@@ -41,6 +41,85 @@
           <p class="mt-3 text-sm text-slate-400">No notes yet.</p>
         <% end %>
       </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">AI Job Fit & Interview Prep</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Compare a resume against this role for fit score, skill gaps, interview questions, and cover letter.</p>
+          </div>
+        </div>
+
+        <% if @resumes.present? %>
+          <%= form_with url: ai_match_job_path(@job), method: :post, local: true, class: "mt-3 flex flex-wrap items-center gap-2" do %>
+            <%= select_tag :resume_id,
+                options_for_select(@resumes.map { |r| [r.title.presence || r.file&.filename&.to_s || "Resume ##{r.id}", r.id] }, @selected_resume&.id),
+                class: "jt-form-input max-w-xs" %>
+            <%= submit_tag (@ai_match.present? ? "Re-run AI Fit" : "Analyze Fit"),
+                data: { turbo_submits_with: "Analyzing..." },
+                class: "cursor-pointer rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800" %>
+          <% end %>
+        <% else %>
+          <p class="mt-3 text-xs text-slate-500">
+            <%= link_to "Upload a resume", new_resume_path, class: "font-medium text-slate-900 underline" %> to run AI fit analysis.
+          </p>
+        <% end %>
+
+        <% if @ai_match_error.present? %>
+          <p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"><%= @ai_match_error %></p>
+        <% end %>
+
+        <% if @ai_match.present? %>
+          <div class="mt-4 space-y-4 border-t border-slate-100 pt-4 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-sm text-slate-700"><%= @ai_match["verdict"] %></p>
+              <span class="shrink-0 rounded-lg bg-slate-900 px-3 py-1 text-sm font-bold text-white"><%= @ai_match["match_score"] %>%</span>
+            </div>
+
+            <div class="grid gap-4 sm:grid-cols-2">
+              <% if Array(@ai_match["matching_skills"]).any? %>
+                <div>
+                  <p class="text-xs font-semibold text-emerald-700">Matching Skills</p>
+                  <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    <% Array(@ai_match["matching_skills"]).each do |s| %>
+                      <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"><%= s %></span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+
+              <% if Array(@ai_match["missing_skills"]).any? %>
+                <div>
+                  <p class="text-xs font-semibold text-rose-700">Missing Skills</p>
+                  <div class="mt-1.5 flex flex-wrap gap-1.5">
+                    <% Array(@ai_match["missing_skills"]).each do |s| %>
+                      <span class="rounded-md bg-rose-50 px-2 py-0.5 text-xs font-medium text-rose-700"><%= s %></span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+
+            <% if Array(@ai_match["interview_questions"]).any? %>
+              <div>
+                <p class="text-xs font-semibold text-slate-900">Likely Interview Questions</p>
+                <ol class="mt-1.5 list-decimal space-y-1.5 pl-4 text-xs leading-5 text-slate-700">
+                  <% Array(@ai_match["interview_questions"]).each do |q| %>
+                    <li><%= q %></li>
+                  <% end %>
+                </ol>
+              </div>
+            <% end %>
+
+            <% if @ai_match["cover_letter"].present? %>
+              <details class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                <summary class="cursor-pointer text-xs font-semibold text-slate-900">Tailored Cover Letter</summary>
+                <div class="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-700"><%= @ai_match["cover_letter"] %></div>
+              </details>
+            <% end %>
+          </div>
+        <% end %>
+      </section>
     </div>
 
     <aside class="space-y-4">

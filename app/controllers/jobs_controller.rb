@@ -1,6 +1,6 @@
 class JobsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_job, only: [:show, :edit, :update, :destroy]
+  before_action :set_job, only: [:show, :edit, :update, :destroy, :ai_match]
 
   def index
     @resumes = current_user.resumes.order(created_at: :desc)
@@ -24,6 +24,31 @@ class JobsController < ApplicationController
   end
 
   def show
+    @resumes = current_user.resumes.order(created_at: :desc)
+    @selected_resume = @resumes.find_by(id: params[:resume_id]) || @resumes.first
+    @ai_match = @selected_resume ? Rails.cache.read(ai_match_cache_key(@selected_resume)) : nil
+  end
+
+  def ai_match
+    @resumes = current_user.resumes.order(created_at: :desc)
+    @selected_resume = @resumes.find_by(id: params[:resume_id]) || @resumes.first
+
+    if @selected_resume.blank?
+      @ai_match_error = "Upload a resume first to run AI job matching."
+      return render :show, status: :unprocessable_entity
+    end
+
+    result = GeminiAiService.new.analyze_job_fit(resume_text: @selected_resume.extracted_text, job: @job)
+    if result[:ok]
+      @ai_match = result[:data]
+      Rails.cache.write(ai_match_cache_key(@selected_resume), @ai_match, expires_in: 12.hours)
+      flash.now[:notice] = "AI job fit analysis completed."
+    else
+      @ai_match = Rails.cache.read(ai_match_cache_key(@selected_resume))
+      @ai_match_error = result[:error]
+    end
+
+    render :show
   end
 
   def offers
@@ -106,6 +131,10 @@ class JobsController < ApplicationController
 
   def set_job
     @job = current_user.jobs.find(params[:id])
+  end
+
+  def ai_match_cache_key(resume)
+    "job_ai_match:#{@job.id}:#{resume.id}:#{@job.updated_at.to_i}:#{resume.updated_at.to_i}"
   end
 
   def job_params
