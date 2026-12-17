@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     end
   end
   devise_for :users
+  post "demo_login", to: "demo_sessions#create", as: :demo_login
   resource :profile, only: [:edit,:update]
   root "jobs#index"
   resources :resumes, only: [:index, :new, :create, :show, :destroy]

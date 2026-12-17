@@ -1,4 +1,5 @@
 class ResumesController < ApplicationController
+  before_action :authenticate_user!
   before_action :set_resume, only: [:show, :destroy]
 
   def index
@@ -56,18 +57,19 @@ class ResumesController < ApplicationController
   def extract_text(file)
     return unless file.attached?
 
-    path = ActiveStorage::Blob.service.send(:path_for, file.key)
     ext = File.extname(file.filename.to_s).downcase
 
-    case ext
-    when ".pdf"
-      reader = PDF::Reader.new(path)
-      reader.pages.map(&:text).join("\n")
-    when ".docx"
-      doc = Docx::Document.open(path)
-      doc.paragraphs.map(&:text).join("\n")
-    else
-      "Unsupported file type"
+    file.open do |tempfile|
+      case ext
+      when ".pdf"
+        reader = PDF::Reader.new(tempfile.path)
+        reader.pages.map(&:text).join("\n")
+      when ".docx"
+        doc = Docx::Document.open(tempfile.path)
+        doc.paragraphs.map(&:text).join("\n")
+      else
+        "Unsupported file type"
+      end
     end
   rescue PDF::Reader::MalformedPDFError => e
     "Could not extract resume text (#{e.class.name}). Please upload a clean PDF or DOCX file."

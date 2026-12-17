@@ -3,7 +3,22 @@
 one:
   title: Backend Resume
   file_url: MyString
-  extracted_text: Ruby on Rails developer with PostgreSQL, APIs, Docker, React, and testing experience.
+  extracted_text: |
+    Alex Kumar
+    alex.kumar@example.com | +91 9876543210 | linkedin.com/in/alexkumar
+
+    Summary
+    Backend Ruby on Rails developer focused on REST APIs, PostgreSQL performance, Docker deployments, and automated testing.
+
+    Experience
+    - Built and shipped Ruby on Rails web applications with PostgreSQL, React, and Docker, improving API response times by 35%.
+    - Automated CI/CD testing pipelines and deployed production containers on Linux VMs.
+
+    Projects
+    - Job Application Tracker: Built full-stack Rails 8 platform with resume analysis and live job matching.
+
+    Skills
+    Ruby, Rails, PostgreSQL, APIs, Docker, React, Git, Linux, Testing
   user: one
 
 two:

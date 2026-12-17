@@ -66,7 +66,9 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    ResumeJobSearchService.stub :new, fake_service.new({ jobs: [], keywords: [], error: nil }) do
+    service_instance = fake_service.new({ jobs: [], keywords: [], error: nil })
+
+    ResumeJobSearchService.stub :new, ->(**) { service_instance } do
       get offers_jobs_path
       assert_response :success
     end

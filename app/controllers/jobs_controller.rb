@@ -77,11 +77,11 @@ class JobsController < ApplicationController
 
   def create
     @job = current_user.jobs.build(job_params)
-    if @job.save   
+    if @job.save
       redirect_to jobs_path, notice: "Job was successfully created."
     else
-      flash.now[:alert] = "Please fill in all the required fieilds."
-      render :new, alert: "There was an error creating the job."
+      flash.now[:alert] = "Please fill in all the required fields."
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -90,15 +90,16 @@ class JobsController < ApplicationController
 
   def update
     if @job.update(job_params)
-      redirect_to jobs_path, notice: "Job update succesfully"
+      redirect_to jobs_path, notice: "Job updated successfully."
     else
-      render :edit, alert: "failed to update job"
+      flash.now[:alert] = "Failed to update job."
+      render :edit, status: :unprocessable_entity
     end
   end
 
   def destroy
     @job.destroy
-    redirect_to jobs_path, notice: "Job was successfully deleted"
+    redirect_to jobs_path, notice: "Job was successfully deleted."
   end
 
   private
@@ -108,7 +109,7 @@ class JobsController < ApplicationController
   end
 
   def job_params
-    params.require(:job).permit(:title, :company, :location, :description, :status, :applied_on)
+    params.require(:job).permit(:title, :company, :location, :description, :notes, :status, :applied_on)
   end
 
   def prefill_job_params
