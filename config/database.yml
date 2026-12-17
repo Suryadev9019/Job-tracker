@@ -81,6 +81,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    host: <%= ENV.fetch("DB_HOST", "localhost") %>
     database: job_tracker_production
     username: job_tracker
     password: <%= ENV["JOB_TRACKER_DATABASE_PASSWORD"] %>

@@ -1,116 +1,68 @@
-# Name of your application. Used to uniquely configure containers.
-service: job_tracker
+# Kamal 2 deployment configuration for Jobtogether (https://jobs.midmint.com)
+service: jobtogether
 
-# Name of the container image.
-image: your-user/job_tracker
+# Container image stored in GitHub Container Registry (free for public/private repos)
+image: suryadev9019/jobtogether
 
-# Deploy to these servers.
+# Oracle Cloud Always Free Ubuntu 24.04 ARM64 VM (My-Ubuntu-ARM)
 servers:
   web:
-    - 192.168.0.1
-  # job:
-  #   hosts:
-  #     - 192.168.0.1
-  #   cmd: bin/jobs
+    - 129.225.123.192
 
-# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
-# Remove this section when using multiple web servers and ensure you terminate SSL at your load balancer.
-#
-# Note: If using Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
+# Automatic free Let's Encrypt HTTPS via kamal-proxy
 proxy:
   ssl: true
-  host: app.example.com
+  host: jobs.midmint.com
 
-# Credentials for your image host.
+# GitHub Container Registry (ghcr.io)
 registry:
-  # Specify the registry server, if you're not using Docker Hub
-  # server: registry.digitalocean.com / ghcr.io / ...
-  username: your-user
-
-  # Always use an access token rather than real password when possible.
+  server: ghcr.io
+  username: suryadev9019
   password:
     - KAMAL_REGISTRY_PASSWORD
 
-# Inject ENV variables into containers (secrets come from .kamal/secrets).
+# Runtime environment variables (secrets come from .kamal/secrets)
 env:
   secret:
     - RAILS_MASTER_KEY
+    - JOB_TRACKER_DATABASE_PASSWORD
+    - GEMINI_API_KEY
   clear:
-    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
-    # When you start using multiple servers, you should split out job processing to a dedicated machine.
     SOLID_QUEUE_IN_PUMA: true
+    DB_HOST: jobtogether-db
+    RAILS_LOG_LEVEL: info
 
-    # Set number of processes dedicated to Solid Queue (default: 1)
-    # JOB_CONCURRENCY: 3
-
-    # Set number of cores available to the application on each server (default: 1).
-    # WEB_CONCURRENCY: 2
-
-    # Match this to any external database server to configure Active Record correctly
-    # Use job_tracker-db for a db accessory server on same machine via local kamal docker network.
-    # DB_HOST: 192.168.0.2
-
-    # Log everything from Rails
-    # RAILS_LOG_LEVEL: debug
-
-# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
-# "bin/kamal logs -r job" will tail logs from the first server in the job section.
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole"
 
-
-# Use a persistent storage volume for sqlite database files and local Active Storage files.
-# Recommended to change this to a mounted volume path that is backed up off server.
+# Persistent volume so Active Storage resume uploads survive redeploys
 volumes:
-  - "job_tracker_storage:/rails/storage"
+  - "jobtogether_storage:/rails/storage"
 
-
-# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
-# hitting 404 on in-flight requests. Combines all files from new and old
-# version inside the asset_path.
 asset_path: /rails/public/assets
 
-# Configure the image builder.
+# Build natively on the ARM64 Oracle VM (faster than QEMU emulation on x86_64)
 builder:
-  arch: amd64
+  arch: arm64
+  remote: ssh://ubuntu@129.225.123.192
 
-  # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
-  # remote: ssh://docker@docker-builder-server
-  #
-  # # Pass arguments and secrets to the Docker build process
-  # args:
-  #   RUBY_VERSION: ruby-3.4.4
-  # secrets:
-  #   - GITHUB_TOKEN
-  #   - RAILS_MASTER_KEY
+ssh:
+  user: ubuntu
 
-# Use a different ssh user than root
-# ssh:
-#   user: app
-
-# Use accessory services (secrets come from .kamal/secrets).
-# accessories:
-#   db:
-#     image: mysql:8.0
-#     host: 192.168.0.2
-#     # Change to 3306 to expose port to the world instead of just local network.
-#     port: "127.0.0.1:3306:3306"
-#     env:
-#       clear:
-#         MYSQL_ROOT_HOST: '%'
-#       secret:
-#         - MYSQL_ROOT_PASSWORD
-#     files:
-#       - config/mysql/production.cnf:/etc/mysql/my.cnf
-#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
-#     directories:
-#       - data:/var/lib/mysql
-#   redis:
-#     image: redis:7.0
-#     host: 192.168.0.2
-#     port: 6379
-#     directories:
-#       - data:/data
+# PostgreSQL 16 database accessory on the same VM (private Docker network only)
+accessories:
+  db:
+    image: postgres:16
+    host: 129.225.123.192
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: job_tracker
+        POSTGRES_DB: job_tracker_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
