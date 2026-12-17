@@ -1,4 +1,4 @@
-# Kamal 2 deployment configuration for Jobtogether (https://jobs.midmint.com)
+# Kamal 2 deployment configuration for Jobtogether (https://jobstogether.midmint.com)
 # Runs alongside Dokploy's existing Traefik v3 reverse proxy on Oracle Always Free ARM64 VM.
 service: jobtogether
 
@@ -14,7 +14,7 @@ servers:
     labels:
       traefik.enable: true
       traefik.docker.network: dokploy-network
-      traefik.http.routers.jobtogether.rule: Host(`jobs.midmint.com`)
+      traefik.http.routers.jobtogether.rule: Host(`jobstogether.midmint.com`)
       traefik.http.routers.jobtogether.entrypoints: websecure
       traefik.http.routers.jobtogether.tls.certresolver: letsencrypt
       traefik.http.services.jobtogether.loadbalancer.server.port: 80
