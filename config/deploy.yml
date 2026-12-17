@@ -1,18 +1,26 @@
 # Kamal 2 deployment configuration for Jobtogether (https://jobs.midmint.com)
+# Runs alongside Dokploy's existing Traefik v3 reverse proxy on Oracle Always Free ARM64 VM.
 service: jobtogether
 
-# Container image stored in GitHub Container Registry (free for public/private repos)
+# Container image stored in GitHub Container Registry (free)
 image: suryadev9019/jobtogether
 
-# Oracle Cloud Always Free Ubuntu 24.04 ARM64 VM (My-Ubuntu-ARM)
 servers:
   web:
-    - 129.225.123.192
+    hosts:
+      - 129.225.78.4
+    options:
+      network: dokploy-network
+    labels:
+      traefik.enable: true
+      traefik.docker.network: dokploy-network
+      traefik.http.routers.jobtogether.rule: Host(`jobs.midmint.com`)
+      traefik.http.routers.jobtogether.entrypoints: websecure
+      traefik.http.routers.jobtogether.tls.certresolver: letsencrypt
+      traefik.http.services.jobtogether.loadbalancer.server.port: 80
 
-# Automatic free Let's Encrypt HTTPS via kamal-proxy
-proxy:
-  ssl: true
-  host: jobs.midmint.com
+# Disabled because Dokploy's Traefik already manages ports 80/443 and Let's Encrypt SSL
+proxy: false
 
 # GitHub Container Registry (ghcr.io)
 registry:
@@ -44,20 +52,24 @@ volumes:
 
 asset_path: /rails/public/assets
 
-# Build natively on the ARM64 Oracle VM (faster than QEMU emulation on x86_64)
+# Build natively on the ARM64 Oracle VM (2 OCPU / 12 GB RAM)
 builder:
   arch: arm64
-  remote: ssh://ubuntu@129.225.123.192
+  remote: ssh://ubuntu@129.225.78.4
 
 ssh:
   user: ubuntu
+  keys:
+    - ~/.ssh/oracle_vm_ed25519
 
 # PostgreSQL 16 database accessory on the same VM (private Docker network only)
 accessories:
   db:
     image: postgres:16
-    host: 129.225.123.192
-    port: "127.0.0.1:5432:5432"
+    host: 129.225.78.4
+    port: "127.0.0.1:5433:5432"
+    options:
+      network: dokploy-network
     env:
       clear:
         POSTGRES_USER: job_tracker
