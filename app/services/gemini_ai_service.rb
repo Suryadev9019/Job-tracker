@@ -2,7 +2,7 @@ require "json"
 require "net/http"
 
 class GeminiAiService
-  DEFAULT_MODEL = "gemini-2.5-flash".freeze
+  DEFAULT_MODEL = "gemini-3.5-flash-lite".freeze
   BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models".freeze
 
   def initialize(api_key: ENV["GEMINI_API_KEY"], model: ENV.fetch("GEMINI_MODEL", DEFAULT_MODEL))
