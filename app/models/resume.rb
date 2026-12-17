@@ -184,14 +184,14 @@ class Resume < ApplicationRecord
   def matched_jobs
     return [] unless searchable_for_jobs?
 
-    text = extracted_text.downcase
+    terms = Job.extract_terms(extracted_text, min_len: 3, limit: 60)
+    return [] if terms.empty?
 
     jobs = user.jobs
 
     scored_jobs = jobs.map do |job|
-      job_text = "#{job.title} #{job.notes}".downcase
-
-      match_count = text.split.uniq.count { |word| job_text.include?(word) }
+      job_text = [job.title, job.company, job.description, job.notes].join(" ").downcase
+      match_count = terms.count { |term| job_text.include?(term) }
 
       { job: job, score: match_count }
     end
