@@ -1,0 +1,96 @@
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dashboard</h1>
+      <p class="mt-0.5 text-sm text-slate-500">Overview of your applications and interview progress.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <%= link_to "Upload Resume", new_resume_path, class: "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+      <%= link_to "+ New Job", new_job_path, class: "rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800" %>
+    </div>
+  </div>
+
+  <section class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Total Jobs</p>
+      <p class="mt-1.5 text-2xl font-bold text-slate-900"><%= @total_jobs %></p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Interviews</p>
+      <p class="mt-1.5 text-2xl font-bold text-emerald-700"><%= @interview_jobs %></p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Interview Rate</p>
+      <p class="mt-1.5 text-2xl font-bold text-slate-900"><%= @conversion_rate %>%</p>
+    </div>
+    <div class="rounded-xl border border-slate-200 bg-white p-4">
+      <p class="text-xs font-medium text-slate-500">Pending</p>
+      <p class="mt-1.5 text-2xl font-bold text-amber-700"><%= @pending_jobs %></p>
+    </div>
+  </section>
+
+  <section class="mt-6 rounded-xl border border-slate-200 bg-white p-5">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-base font-semibold text-slate-900">Activity (Last 30 Days)</h2>
+    </div>
+
+    <%= line_chart [
+      { name: "Applications", data: @applications_over_time },
+      { name: "Interviews", data: @interviews_over_time }
+    ],
+    colors: ["#0f172a", "#10b981"],
+    height: "260px",
+    curve: true,
+    points: false,
+    legend: "bottom",
+    library: {
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0 } }
+      }
+    } %>
+  </section>
+
+  <section class="mt-6 rounded-xl border border-slate-200 bg-white">
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
+      <h2 class="text-base font-semibold text-slate-900">Recent Applications</h2>
+      <%= link_to "View all", jobs_path, class: "text-sm font-medium text-slate-600 hover:text-slate-900" %>
+    </div>
+
+    <% if @recent_jobs.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <th class="px-5 py-2.5">Position</th>
+              <th class="px-5 py-2.5">Company</th>
+              <th class="px-5 py-2.5">Location</th>
+              <th class="px-5 py-2.5">Status</th>
+              <th class="px-5 py-2.5">Applied</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% @recent_jobs.each do |job| %>
+              <tr class="hover:bg-slate-50">
+                <td class="px-5 py-3 font-medium text-slate-900">
+                  <%= link_to job.title, job_path(job), class: "hover:underline" %>
+                </td>
+                <td class="px-5 py-3 text-slate-700"><%= job.company %></td>
+                <td class="px-5 py-3 text-slate-500"><%= job.location.presence || "—" %></td>
+                <td class="px-5 py-3">
+                  <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium <%= status_badge_class(job.status) %>">
+                    <%= job.status.to_s.capitalize.presence || "Pending" %>
+                  </span>
+                </td>
+                <td class="px-5 py-3 text-slate-500"><%= (job.applied_on || job.created_at.to_date).strftime("%b %d, %Y") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-5 py-10 text-center text-sm text-slate-500">
+        No applications yet. <%= link_to "Add your first job", new_job_path, class: "font-medium text-slate-900 underline" %>
+      </div>
+    <% end %>
+  </section>
+</div>

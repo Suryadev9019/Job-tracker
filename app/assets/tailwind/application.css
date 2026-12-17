@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  --jt-ink: #0f172a;
+  --jt-muted: #64748b;
+  --jt-line: #e2e8f0;
+  --jt-surface: #ffffff;
+  --jt-bg: #f8fafc;
+}
+
+body {
+  color: var(--jt-ink);
+  background: var(--jt-bg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-shell {
+  min-height: 100vh;
+}
+
+.jt-panel,
+.jt-panel-strong {
+  background: var(--jt-surface);
+  border: 1px solid var(--jt-line);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.jt-nav-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.jt-nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.5rem;
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.jt-nav-link:hover {
+  background: #f1f5f9;
+  color: var(--jt-ink);
+}
+
+.jt-nav-link-active {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.jt-form-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.jt-form-input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+  color: #0f172a;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.jt-form-input::placeholder {
+  color: #94a3b8;
+}
+
+.jt-form-input:focus {
+  outline: none;
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
+.jt-form-textarea {
+  min-height: 7.5rem;
+  resize: vertical;
+}

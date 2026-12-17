@@ -1,0 +1,68 @@
+<% status_options = [["Pending", "pending"], ["Interview", "interview"], ["Offer", "offer"], ["Rejected", "rejected"]] %>
+
+<div class="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+  <div class="mb-4">
+    <%= link_to "← Back to Jobs", jobs_path, class: "text-sm font-medium text-slate-500 hover:text-slate-900" %>
+  </div>
+
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= heading %></h1>
+  </div>
+
+  <% if @job.errors.any? %>
+    <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+      <p class="font-semibold">Please fix the following:</p>
+      <ul class="mt-1 list-disc pl-5">
+        <% @job.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-6">
+    <%= form_with(model: @job, local: true, class: "space-y-5") do |f| %>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <%= f.label :title, "Job Title", class: "jt-form-label" %>
+          <%= f.text_field :title, placeholder: "Backend Developer", class: "jt-form-input mt-1" %>
+        </div>
+
+        <div>
+          <%= f.label :company, "Company", class: "jt-form-label" %>
+          <%= f.text_field :company, placeholder: "Stripe", class: "jt-form-input mt-1" %>
+        </div>
+
+        <div>
+          <%= f.label :location, "Location", class: "jt-form-label" %>
+          <%= f.text_field :location, placeholder: "Bengaluru or Remote", class: "jt-form-input mt-1" %>
+        </div>
+
+        <div>
+          <%= f.label :status, "Status", class: "jt-form-label" %>
+          <%= f.select :status, status_options, { include_blank: "Select status" }, class: "jt-form-input mt-1" %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :applied_on, "Applied On", class: "jt-form-label" %>
+          <%= f.date_field :applied_on, class: "jt-form-input mt-1" %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :description, "Job Description / URL", class: "jt-form-label" %>
+          <%= f.text_area :description, rows: 5, placeholder: "Paste the job description or posting link...", class: "jt-form-input jt-form-textarea mt-1" %>
+        </div>
+
+        <div class="sm:col-span-2">
+          <%= f.label :notes, "Notes", class: "jt-form-label" %>
+          <%= f.text_area :notes, rows: 3, placeholder: "Recruiter contact, interview dates, follow-up reminders...", class: "jt-form-input jt-form-textarea mt-1" %>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 border-t border-slate-200 pt-4">
+        <%= link_to "Cancel", jobs_path, class: "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+        <%= f.submit submit_label, class: "cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" %>
+      </div>
+    <% end %>
+  </section>
+</div>

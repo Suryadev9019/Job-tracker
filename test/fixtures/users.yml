@@ -1,0 +1,11 @@
+one:
+  email: one@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  city: Bangalore
+  address: Koramangala
+
+two:
+  email: two@example.com
+  encrypted_password: <%= Devise::Encryptor.digest(User, "password123") %>
+  city: Mysore
+  address: Vijayanagar

@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: Backend Engineer
+  company: Acme Corp
+  location: Remote
+  description: Build APIs
+  status: pending
+  applied_on: 2025-09-22
+  user: one
+
+two:
+  title: Frontend Engineer
+  company: Beta LLC
+  location: Bengaluru
+  description: Build UI
+  status: interview
+  applied_on: 2025-09-23
+  user: two

@@ -1,0 +1,23 @@
+<div class="mx-auto w-full max-w-xl px-4 py-6 sm:px-6">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Profile</h1>
+  </div>
+
+  <section class="rounded-xl border border-slate-200 bg-white p-6">
+    <%= form_with model: @user, url: profile_path, method: :patch, local: true, class: "space-y-4" do |f| %>
+      <div>
+        <%= f.label :city, class: "jt-form-label" %>
+        <%= f.text_field :city, placeholder: "Bengaluru", class: "jt-form-input mt-1" %>
+      </div>
+
+      <div>
+        <%= f.label :address, class: "jt-form-label" %>
+        <%= f.text_field :address, placeholder: "City, State", class: "jt-form-input mt-1" %>
+      </div>
+
+      <div class="flex justify-end border-t border-slate-200 pt-4">
+        <%= f.submit "Save Profile", class: "cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" %>
+      </div>
+    <% end %>
+  </section>
+</div>

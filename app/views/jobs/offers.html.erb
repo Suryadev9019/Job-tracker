@@ -1,0 +1,81 @@
+<div class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Live Job Offers</h1>
+      <p class="mt-0.5 text-sm text-slate-500">Remote roles fetched live and ranked against your selected resume.</p>
+    </div>
+    <%= link_to "← Back to Jobs", jobs_path, class: "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+  </div>
+
+  <div class="mt-5 rounded-xl border border-slate-200 bg-white p-4">
+    <%= form_with url: offers_jobs_path, method: :get, local: true, class: "grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end" do %>
+      <div class="sm:col-span-9">
+        <label for="resume_id" class="jt-form-label">Resume</label>
+        <%= select_tag :resume_id,
+          options_for_select(@resumes.map { |resume| [resume.title.presence || resume.file&.filename&.to_s || "Resume ##{resume.id}", resume.id] }, @selected_resume&.id),
+          include_blank: "Select resume",
+          id: "resume_id",
+          class: "jt-form-input mt-1" %>
+      </div>
+      <div class="sm:col-span-3">
+        <%= submit_tag "Find Offers", class: "w-full cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" %>
+      </div>
+    <% end %>
+
+    <% if @selected_resume.present? && @offer_keywords.any? %>
+      <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+        <span>Keywords:</span>
+        <% @offer_keywords.each do |kw| %>
+          <span class="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700"><%= kw %></span>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if @resumes.empty? %>
+    <div class="mt-6 rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+      <p class="text-sm font-medium text-slate-700">Upload a resume first to match live job offers.</p>
+      <div class="mt-4">
+        <%= link_to "+ Upload Resume", new_resume_path, class: "rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" %>
+      </div>
+    </div>
+  <% elsif @offers_error.present? %>
+    <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <%= @offers_error %>
+    </div>
+  <% elsif @offers.any? %>
+    <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <% @offers.each do |offer| %>
+        <article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-slate-300">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="text-base font-semibold text-slate-900"><%= offer[:title] %></h2>
+              <span class="shrink-0 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">Match <%= offer[:score] %></span>
+            </div>
+            <p class="mt-0.5 text-sm font-medium text-slate-600"><%= offer[:company_name] %></p>
+            <p class="mt-2 text-xs text-slate-500"><%= offer[:location] %></p>
+            <% if offer[:matched_keywords].present? %>
+              <p class="mt-2 text-xs text-slate-500">Matched: <%= offer[:matched_keywords].join(", ") %></p>
+            <% end %>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+            <%= link_to "View Listing ↗", offer[:url].presence || "#", target: "_blank", rel: "noopener", class: "text-xs font-medium text-slate-600 hover:text-slate-900" %>
+            <%= form_with url: apply_offer_jobs_path, method: :post, local: true do %>
+              <%= hidden_field_tag "offer[title]", offer[:title] %>
+              <%= hidden_field_tag "offer[company_name]", offer[:company_name] %>
+              <%= hidden_field_tag "offer[location]", offer[:location] %>
+              <%= hidden_field_tag "offer[url]", offer[:url] %>
+              <%= hidden_field_tag "offer[resume_id]", @selected_resume&.id %>
+              <%= submit_tag "Track & Apply", class: "cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800" %>
+            <% end %>
+          </div>
+        </article>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="mt-6 rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
+      Select a resume and click Find Offers.
+    </div>
+  <% end %>
+</div>
