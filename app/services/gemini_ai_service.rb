@@ -78,6 +78,27 @@ class GeminiAiService
     request_json(prompt)
   end
 
+  def extract_job_details(raw_text:)
+    return missing_key_result unless configured?
+    return { ok: false, error: "Paste a job description or posting text first." } if raw_text.to_s.strip.blank?
+
+    prompt = <<~PROMPT
+      Extract structured job application details from the raw text below (which may be copied from LinkedIn, Naukri, email, or a message).
+      Return ONLY valid JSON matching this exact structure:
+      {
+        "title": "Job title (concise, no extra symbols)",
+        "company": "Company name (empty string if unknown)",
+        "location": "City / Remote / Hybrid (empty string if unknown)",
+        "description": "Clean 3-5 line summary of key responsibilities, required tech stack, and any compensation/URL mentioned"
+      }
+
+      RAW TEXT:
+      #{raw_text.to_s.truncate(8000)}
+    PROMPT
+
+    request_json(prompt)
+  end
+
   private
 
   attr_reader :api_key, :model

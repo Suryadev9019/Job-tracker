@@ -91,4 +91,44 @@ class GeminiAiServiceTest < ActiveSupport::TestCase
       assert_includes result[:data]["matching_skills"], "Rails"
     end
   end
+
+  test "parses structured JSON for extract_job_details" do
+    fake_payload = {
+      "candidates" => [
+        {
+          "content" => {
+            "parts" => [
+              {
+                "text" => JSON.generate({
+                  "title" => "Junior Rails Developer",
+                  "company" => "Midmint",
+                  "location" => "Bengaluru",
+                  "description" => "Build Rails 8 apps with Gemini AI and Kamal."
+                })
+              }
+            ]
+          }
+        }
+      ]
+    }
+
+    fake_response = Net::HTTPSuccess.new("1.1", "200", "OK")
+    fake_response.instance_variable_set(:@read, true)
+    fake_response.instance_variable_set(:@body, JSON.generate(fake_payload))
+
+    fake_http = Object.new
+    fake_http.define_singleton_method(:use_ssl=) { |_| }
+    fake_http.define_singleton_method(:open_timeout=) { |_| }
+    fake_http.define_singleton_method(:read_timeout=) { |_| }
+    fake_http.define_singleton_method(:request) { |_| fake_response }
+
+    Net::HTTP.stub :new, ->(*_args) { fake_http } do
+      service = GeminiAiService.new(api_key: "test-key")
+      result = service.extract_job_details(raw_text: "Hiring Junior Rails Developer at Midmint in Bengaluru...")
+
+      assert_equal true, result[:ok]
+      assert_equal "Junior Rails Developer", result[:data]["title"]
+      assert_equal "Midmint", result[:data]["company"]
+    end
+  end
 end

@@ -100,6 +100,29 @@ class JobsController < ApplicationController
     @job = current_user.jobs.build(prefill_job_params)
   end
 
+  def ai_extract
+    @raw_text = params[:raw_text].to_s
+    result = GeminiAiService.new.extract_job_details(raw_text: @raw_text)
+
+    if result[:ok]
+      data = result[:data]
+      @job = current_user.jobs.build(
+        title: data["title"].to_s.strip,
+        company: data["company"].to_s.strip,
+        location: data["location"].to_s.strip,
+        description: data["description"].to_s.strip,
+        status: "pending",
+        applied_on: Date.current
+      )
+      flash.now[:notice] = "Job details extracted with AI. Review and click Save Job."
+    else
+      @job = current_user.jobs.build(status: "pending", applied_on: Date.current)
+      @ai_extract_error = result[:error]
+    end
+
+    render :new
+  end
+
   def create
     @job = current_user.jobs.build(job_params)
     if @job.save

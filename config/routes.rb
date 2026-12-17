@@ -7,6 +7,7 @@ Rails.application.routes.draw do
     collection do
       get :offers
       post :apply_offer
+      post :ai_extract
     end
   end
   devise_for :users

@@ -9,6 +9,26 @@
     <h1 class="text-2xl font-bold tracking-tight text-slate-900"><%= heading %></h1>
   </div>
 
+  <% if @job.new_record? %>
+    <section class="mb-5 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
+      <div class="flex items-center gap-2 border-b border-slate-100 bg-slate-50/70 px-5 py-3">
+        <span class="rounded-md bg-slate-950 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">AI</span>
+        <h2 class="text-sm font-semibold text-slate-900">Quick-Fill from Job Posting</h2>
+      </div>
+      <div class="p-5">
+        <%= form_with url: ai_extract_jobs_path, method: :post, local: true, data: { turbo: false }, class: "space-y-3" do %>
+          <%= text_area_tag :raw_text, @raw_text, rows: 3, placeholder: "Paste raw text copied from LinkedIn, Naukri, email, or a recruiter message...", class: "jt-form-input jt-form-textarea" %>
+          <% if @ai_extract_error.present? %>
+            <p class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"><%= @ai_extract_error %></p>
+          <% end %>
+          <div class="flex justify-end">
+            <%= submit_tag "Extract with AI", class: "cursor-pointer rounded-lg bg-slate-950 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800" %>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
   <% if @job.errors.any? %>
     <div class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
       <p class="font-semibold">Please fix the following:</p>
