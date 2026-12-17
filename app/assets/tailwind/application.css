@@ -11,6 +11,8 @@
 body {
   color: var(--jt-ink);
   background: var(--jt-bg);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-variant-numeric: tabular-nums;
 }
 
 .jt-shell {
