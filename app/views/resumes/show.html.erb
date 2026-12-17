@@ -45,7 +45,7 @@
           <%= button_to (@ai_review.present? ? "Re-run AI Review" : "Run AI Review"),
               ai_review_resume_path(@resume),
               method: :post,
-              data: { turbo_submits_with: "Analyzing..." },
+              form: { data: { turbo: false } },
               class: "cursor-pointer rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800" %>
         </div>
 

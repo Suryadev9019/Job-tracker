@@ -51,12 +51,11 @@
         </div>
 
         <% if @resumes.present? %>
-          <%= form_with url: ai_match_job_path(@job), method: :post, local: true, class: "mt-3 flex flex-wrap items-center gap-2" do %>
+          <%= form_with url: ai_match_job_path(@job), method: :post, local: true, data: { turbo: false }, class: "mt-3 flex flex-wrap items-center gap-2" do %>
             <%= select_tag :resume_id,
                 options_for_select(@resumes.map { |r| [r.title.presence || r.file&.filename&.to_s || "Resume ##{r.id}", r.id] }, @selected_resume&.id),
                 class: "jt-form-input max-w-xs" %>
             <%= submit_tag (@ai_match.present? ? "Re-run AI Fit" : "Analyze Fit"),
-                data: { turbo_submits_with: "Analyzing..." },
                 class: "cursor-pointer rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800" %>
           <% end %>
         <% else %>
