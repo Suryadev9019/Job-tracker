@@ -162,4 +162,17 @@ class JobsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to jobs_path
   end
+
+  test "should export jobs as csv" do
+    get export_jobs_path
+    assert_response :success
+    assert_equal "text/csv; charset=utf-8", response.content_type
+    assert_includes response.body, @job.title
+  end
+
+  test "show page displays interview prep resources" do
+    get job_path(@job)
+    assert_response :success
+    assert_includes response.body, "Interview Prep Resources"
+  end
 end

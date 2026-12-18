@@ -19,7 +19,8 @@
       </h1>
       <p class="mt-0.5 text-sm text-slate-500">Track applications, filter by stage, or rank against a resume.</p>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <%= link_to "Export CSV", export_jobs_path, class: "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" %>
       <%= link_to "Find Live Offers", offers_jobs_path, class: "rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50" %>
       <%= link_to "+ New Job", new_job_path, class: "rounded-lg bg-slate-950 px-3.5 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-slate-800" %>
     </div>
@@ -102,9 +103,17 @@
             </div>
           </div>
 
-          <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium">
-            <%= link_to "Open & AI Fit →", job_path(job), class: "text-slate-900 hover:underline" %>
-            <div class="flex items-center gap-3">
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs font-medium">
+            <%= link_to "Open & Prep →", job_path(job), class: "text-slate-900 hover:underline" %>
+            <div class="flex items-center gap-2">
+              <%= form_with model: job, url: job_path(job), method: :patch, local: true, class: "inline" do |sf| %>
+                <%= sf.select :status,
+                    [["Pending", "pending"], ["Interview", "interview"], ["Offer", "offer"], ["Rejected", "rejected"]],
+                    { selected: job.status.to_s.downcase.presence || "pending" },
+                    onchange: "this.form.requestSubmit()",
+                    aria: { label: "Update status for #{job.title}" },
+                    class: "cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-slate-900 focus:outline-none" %>
+              <% end %>
               <%= link_to "Edit", edit_job_path(job), class: "text-slate-500 hover:text-slate-900" %>
               <%= link_to "Delete", job_path(job), data: { turbo_method: :delete, turbo_confirm: "Delete this job?" }, class: "text-rose-600 hover:text-rose-800" %>
             </div>

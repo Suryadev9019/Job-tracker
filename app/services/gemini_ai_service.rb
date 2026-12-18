@@ -56,12 +56,16 @@ class GeminiAiService
         "matching_skills": ["skill 1", "skill 2"],
         "missing_skills": ["gap 1", "gap 2"],
         "interview_questions": ["question 1", "question 2", "question 3", "question 4", "question 5"],
+        "study_topics": [
+          { "topic": "Core concept to revise", "why": "Why this company/role tests it", "practice_tip": "Concrete 30-min drill or doc to review" }
+        ],
         "cover_letter": "Concise, natural 3-paragraph cover letter tailored to this role and company. Avoid clichés like 'I am thrilled to apply'."
       }
 
       Rules:
       - match_score must be an integer from 0 to 100.
       - Provide 5 practical, role-specific interview questions (mix of technical and project deep-dive).
+      - Provide 3 to 4 focused study_topics tailored to the role's tech stack and missing skills.
       - Keep everything grounded in the actual resume and job description.
 
       JOB:

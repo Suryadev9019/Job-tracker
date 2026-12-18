@@ -1,6 +1,7 @@
 class ResumesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_resume, only: [:show, :destroy, :ai_review]
+  rate_limit to: 10, within: 1.minute, only: :ai_review, with: -> { redirect_to resumes_path, alert: "Too many AI requests. Please wait a minute and try again." }
 
   def index
     @resumes = current_user.resumes.includes(file_attachment: :blob).order(created_at: :desc)
@@ -25,7 +26,7 @@ class ResumesController < ApplicationController
 
   def show
     load_show_data
-    @ai_review = Rails.cache.read(ai_review_cache_key)
+    @ai_review = @resume.ai_review_data
   end
 
   def ai_review
@@ -33,10 +34,10 @@ class ResumesController < ApplicationController
 
     if result[:ok]
       @ai_review = result[:data]
-      Rails.cache.write(ai_review_cache_key, @ai_review, expires_in: 12.hours)
-      flash.now[:notice] = "AI resume review completed."
+      @resume.update!(ai_review_data: @ai_review)
+      flash.now[:notice] = "AI resume review completed and saved."
     else
-      @ai_review = Rails.cache.read(ai_review_cache_key)
+      @ai_review = @resume.ai_review_data
       @ai_error = result[:error]
     end
 
