@@ -70,7 +70,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "chartkick", "~> 5.2"
+gem "chartkick", "~> 5.3"
 
 gem "groupdate", "~> 6.7"
 gem "pundit"
