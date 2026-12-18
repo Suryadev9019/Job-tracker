@@ -2,7 +2,7 @@ class Job < ApplicationRecord
   belongs_to :user
   has_many :applications, dependent: :destroy
 
-  validates :title , :company, :location,  presence: true
+  validates :title, :company, :location,  presence: true
 
   def self.search(scope, query)
     normalized_query = query.to_s.strip.downcase
@@ -30,12 +30,12 @@ class Job < ApplicationRecord
     return scope.to_a if terms.empty?
 
     scope.to_a.map do |job|
-      haystack = [job.title, job.company, job.location, job.description, job.notes].join(" ").downcase
+      haystack = [ job.title, job.company, job.location, job.description, job.notes ].join(" ").downcase
       score = terms.count { |term| haystack.include?(term) }
       score += query_terms.count { |term| haystack.include?(term) } * 2
       job.define_singleton_method(:match_score) { score }
       job
-    end.sort_by { |job| [-job.match_score, -job.created_at.to_i] }
+    end.sort_by { |job| [ -job.match_score, -job.created_at.to_i ] }
   end
 
   def status_color

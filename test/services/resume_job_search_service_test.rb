@@ -13,7 +13,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
           "location" => "Remote Europe",
           "remote" => true,
           "url" => "https://example.com/jobs/rails",
-          "tags" => ["ruby", "rails", "postgresql"],
+          "tags" => [ "ruby", "rails", "postgresql" ],
           "description" => "<p>Build Rails APIs with PostgreSQL and Docker.</p>"
         },
         {
@@ -22,7 +22,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
           "location" => "Berlin",
           "remote" => true,
           "url" => "https://example.com/jobs/design",
-          "tags" => ["figma"]
+          "tags" => [ "figma" ]
         }
       ],
       "links" => { "next" => nil }
@@ -59,7 +59,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
           "location" => "Remote",
           "remote" => true,
           "url" => "https://example.com/jobs/frontend",
-          "tags" => ["design"],
+          "tags" => [ "design" ],
           "description" => "<p>Looking for a developer with strong teamwork and project ownership.</p>"
         },
         {
@@ -68,7 +68,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
           "location" => "Remote",
           "remote" => true,
           "url" => "https://example.com/jobs/platform",
-          "tags" => ["docker", "postgresql"],
+          "tags" => [ "docker", "postgresql" ],
           "description" => "<p>Maintain APIs and Ruby services.</p>"
         }
       ],
@@ -84,7 +84,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
 
       assert_equal 1, result[:jobs].size
       assert_equal "Platform Engineer", result[:jobs].first[:title]
-      assert ["docker", "postgresql", "ruby", "api"].intersection(result[:jobs].first[:matched_keywords]).any?
+      assert [ "docker", "postgresql", "ruby", "api" ].intersection(result[:jobs].first[:matched_keywords]).any?
     end
   end
 
@@ -139,7 +139,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
           "location" => "Remote",
           "remote" => true,
           "url" => "https://example.com/jobs/java",
-          "tags" => ["java", "spring"],
+          "tags" => [ "java", "spring" ],
           "description" => "<p>Collaborate with teams, manage delivery, and document backend services.</p>"
         },
         {
@@ -148,7 +148,7 @@ class ResumeJobSearchServiceTest < ActiveSupport::TestCase
           "location" => "Remote",
           "remote" => true,
           "url" => "https://example.com/jobs/support",
-          "tags" => ["support", "operations"],
+          "tags" => [ "support", "operations" ],
           "description" => "<p>Handle client communication, issue tracking, scheduling, and reporting.</p>"
         }
       ],

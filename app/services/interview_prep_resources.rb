@@ -81,7 +81,7 @@ class InterviewPrepResources
   ].freeze
 
   def self.for_job(job)
-    haystack = [job.title, job.company, job.description, job.notes].join(" ").downcase
+    haystack = [ job.title, job.company, job.description, job.notes ].join(" ").downcase
     matched = CATALOG.select { |entry| entry[:keywords].any? { |kw| haystack.include?(kw) } }
 
     results = matched.first(4)

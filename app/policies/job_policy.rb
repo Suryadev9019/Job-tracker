@@ -18,13 +18,13 @@ class JobPolicy < ApplicationPolicy
   class Scope < Scope
     def resolve
       return scope.none unless user
-        scope.where(user_id: user.id)   
+        scope.where(user_id: user.id)
     end
   end
 
   private
 
   def owns_record?
-    user.present? && record.user_id == user.id 
+    user.present? && record.user_id == user.id
   end
 end

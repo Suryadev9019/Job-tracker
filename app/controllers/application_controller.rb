@@ -18,6 +18,6 @@ def devise_controller_or_health_check?
   is_a?(Devise::SessionsController) ||
   is_a?(Devise::RegistrationsController) ||
   is_a?(Devise::PasswordsController) ||
-  controller_name == 'rails/health'
+  controller_name == "rails/health"
 end
 end

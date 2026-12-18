@@ -13,12 +13,12 @@ Rails.application.routes.draw do
   end
   devise_for :users
   post "demo_login", to: "demo_sessions#create", as: :demo_login
-  resource :profile, only: [:edit,:update]
+  resource :profile, only: [ :edit, :update ]
   root "jobs#index"
-  resources :resumes, only: [:index, :new, :create, :show, :destroy] do
+  resources :resumes, only: [ :index, :new, :create, :show, :destroy ] do
     member do
       post :ai_review
     end
   end
-  get "up" => "rails/health#show", as: :rails_health_check  
+  get "up" => "rails/health#show", as: :rails_health_check
 end

@@ -29,9 +29,9 @@ class Resume < ApplicationRecord
 
   SECTION_KEYWORDS = {
     summary: %w[summary profile objective],
-    experience: ["experience", "work experience", "employment history", "professional experience"],
-    education: ["education", "academic background", "qualifications"],
-    skills: ["skills", "technical skills", "core skills", "technologies"],
+    experience: [ "experience", "work experience", "employment history", "professional experience" ],
+    education: [ "education", "academic background", "qualifications" ],
+    skills: [ "skills", "technical skills", "core skills", "technologies" ],
     projects: %w[projects portfolio],
     certifications: %w[certification certifications]
   }.freeze
@@ -64,16 +64,16 @@ class Resume < ApplicationRecord
     bullets_count = text.lines.count { |line| line.match?(/^\s*[-*]/) }
 
     structure_score = ((section_hits.values.count(true).to_f / SECTION_KEYWORDS.size) * 100).round
-    depth_score = [[((word_count - 120) / 5.5).round, 100].min, 0].max
-    contact_score = [email_present, phone_present, linkedin_present].count(true) * 33
-    impact_score = [[(action_verb_hits * 8) + (impact_hits * 7) + (metric_mentions * 10), 100].min, 0].max
-    skills_score = [[(unique_skill_hits.size * 8), 100].min, 0].max
+    depth_score = [ [ ((word_count - 120) / 5.5).round, 100 ].min, 0 ].max
+    contact_score = [ email_present, phone_present, linkedin_present ].count(true) * 33
+    impact_score = [ [ (action_verb_hits * 8) + (impact_hits * 7) + (metric_mentions * 10), 100 ].min, 0 ].max
+    skills_score = [ [ (unique_skill_hits.size * 8), 100 ].min, 0 ].max
     clarity_score = 100
     clarity_score -= 18 if bullets_count < 4
     clarity_score -= 20 if word_count < 180
     clarity_score -= 15 if repeated_term_ratio > 0.22
     clarity_score -= 10 unless section_hits[:experience]
-    clarity_score = [[clarity_score, 100].min, 0].max
+    clarity_score = [ [ clarity_score, 100 ].min, 0 ].max
     alignment = alignment_report(normalized, target_profile)
 
     quality_score = (
@@ -98,8 +98,8 @@ class Resume < ApplicationRecord
     contact_present = email_present || phone_present || linkedin_present
 
     if unusable_resume_text?(word_count: word_count, resume_signal_score: resume_signal_score, contact_present: contact_present, section_hits: section_hits, skill_hits: unique_skill_hits)
-      quality_score = [quality_score, 20].min
-      overall_score = [overall_score, 20].min
+      quality_score = [ quality_score, 20 ].min
+      overall_score = [ overall_score, 20 ].min
       alignment = { score: 0, matched_terms: [], missing_terms: [], focus_areas: [] }
     end
 
@@ -153,11 +153,11 @@ class Resume < ApplicationRecord
   end
 
   def resume_rating
-    return { score: 0, skills: [], suggestions: ["Upload a PDF or DOCX resume with readable text."] } unless searchable_for_jobs?
+    return { score: 0, skills: [], suggestions: [ "Upload a PDF or DOCX resume with readable text." ] } unless searchable_for_jobs?
 
     text = extracted_text.downcase
 
-    skills_keywords = ["java", "python", "react", "sql", "ruby"]
+    skills_keywords = [ "java", "python", "react", "sql", "ruby" ]
     skills_found = skills_keywords.select { |skill| text.include?(skill) }
 
     score = 30
@@ -190,7 +190,7 @@ class Resume < ApplicationRecord
     jobs = user.jobs
 
     scored_jobs = jobs.map do |job|
-      job_text = [job.title, job.company, job.description, job.notes].join(" ").downcase
+      job_text = [ job.title, job.company, job.description, job.notes ].join(" ").downcase
       match_count = terms.count { |term| job_text.include?(term) }
 
       { job: job, score: match_count }
@@ -240,7 +240,7 @@ class Resume < ApplicationRecord
         phone_present: false,
         linkedin_present: false
       },
-      suggestions: ["Upload a PDF or DOCX resume with readable text."]
+      suggestions: [ "Upload a PDF or DOCX resume with readable text." ]
     }
   end
 
@@ -322,7 +322,7 @@ class Resume < ApplicationRecord
 
     score = base_score + (focus_coverage * 10) + (requested_coverage * 20).round
     {
-      score: [score, 100].min,
+      score: [ score, 100 ].min,
       matched_terms: matched_terms.first(12),
       missing_terms: missing_terms.first(12),
       focus_areas: target_profile[:focus_areas]
@@ -386,7 +386,7 @@ class Resume < ApplicationRecord
   def resume_signal_score(word_count:, section_hits:, unique_skill_hits:, email_present:, phone_present:, linkedin_present:, action_verb_hits:)
     score = 0
     score += 1 if word_count.between?(60, 2200)
-    score += 1 if [email_present, phone_present, linkedin_present].any?
+    score += 1 if [ email_present, phone_present, linkedin_present ].any?
     score += 1 if section_hits.values.count(true) >= 2
     score += 1 if section_hits[:experience] || section_hits[:skills] || section_hits[:education]
     score += 1 if unique_skill_hits.size >= 2
@@ -395,7 +395,7 @@ class Resume < ApplicationRecord
   end
 
   def unusable_resume_text?(word_count:, resume_signal_score:, contact_present: false, section_hits: {}, skill_hits: [])
-    core_sections = [section_hits[:experience], section_hits[:education], section_hits[:skills], section_hits[:projects]].count(true)
+    core_sections = [ section_hits[:experience], section_hits[:education], section_hits[:skills], section_hits[:projects] ].count(true)
 
     word_count < 30 ||
       word_count > 2500 ||
@@ -411,7 +411,7 @@ class Resume < ApplicationRecord
     end
 
     ext = File.extname(file.filename.to_s).downcase
-    return if [".pdf", ".docx"].include?(ext)
+    return if [ ".pdf", ".docx" ].include?(ext)
 
     errors.add(:file, "must be a PDF or DOCX")
   end

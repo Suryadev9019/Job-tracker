@@ -100,7 +100,7 @@ class ResumeJobSearchService
       score = (title_matches.size * 5) + (tag_matches.size * 4) + (description_matches.size * 2) + location_matches.size
 
       normalized_job.merge(score: score, matched_keywords: matched_keywords.first(6))
-    end.sort_by { |job| [-job[:score], -job[:matched_keywords].size, job[:title]] }
+    end.sort_by { |job| [ -job[:score], -job[:matched_keywords].size, job[:title] ] }
   end
 
   def normalize_job(job)
@@ -138,7 +138,7 @@ class ResumeJobSearchService
   end
 
   def technical_job_text(job)
-    [job[:title], job[:tags].join(" "), job[:description]].join(" ").downcase
+    [ job[:title], job[:tags].join(" "), job[:description] ].join(" ").downcase
   end
 
   def mismatched_technical_job?(technical_job_matches, technical_resume_terms, technical_overlap)

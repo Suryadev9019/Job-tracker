@@ -18,10 +18,10 @@ class GeminiAiServiceTest < ActiveSupport::TestCase
               {
                 "text" => JSON.generate({
                   "summary" => "Strong backend fundamentals.",
-                  "strengths" => ["Rails 8", "PostgreSQL"],
-                  "gaps" => ["Add deployment metrics"],
-                  "bullet_rewrites" => [{ "before" => "Built app", "after" => "Shipped Rails 8 app with Kamal" }],
-                  "recommended_roles" => ["Junior Rails Engineer"]
+                  "strengths" => [ "Rails 8", "PostgreSQL" ],
+                  "gaps" => [ "Add deployment metrics" ],
+                  "bullet_rewrites" => [ { "before" => "Built app", "after" => "Shipped Rails 8 app with Kamal" } ],
+                  "recommended_roles" => [ "Junior Rails Engineer" ]
                 })
               }
             ]
@@ -46,7 +46,7 @@ class GeminiAiServiceTest < ActiveSupport::TestCase
 
       assert_equal true, result[:ok]
       assert_equal "Strong backend fundamentals.", result[:data]["summary"]
-      assert_equal ["Rails 8", "PostgreSQL"], result[:data]["strengths"]
+      assert_equal [ "Rails 8", "PostgreSQL" ], result[:data]["strengths"]
     end
   end
 
@@ -60,9 +60,9 @@ class GeminiAiServiceTest < ActiveSupport::TestCase
                 "text" => JSON.generate({
                   "match_score" => 84,
                   "verdict" => "Good match for a junior Rails role.",
-                  "matching_skills" => ["Ruby", "Rails", "PostgreSQL"],
-                  "missing_skills" => ["Kubernetes"],
-                  "interview_questions" => ["Explain N+1 queries in ActiveRecord."],
+                  "matching_skills" => [ "Ruby", "Rails", "PostgreSQL" ],
+                  "missing_skills" => [ "Kubernetes" ],
+                  "interview_questions" => [ "Explain N+1 queries in ActiveRecord." ],
                   "cover_letter" => "Dear Hiring Team, ..."
                 })
               }

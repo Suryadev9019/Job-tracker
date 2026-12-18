@@ -1,7 +1,7 @@
 class JobsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_job, only: [:show, :edit, :update, :destroy, :ai_match]
-  rate_limit to: 10, within: 1.minute, only: [:ai_match, :ai_extract], with: -> { redirect_to jobs_path, alert: "Too many AI requests. Please wait a minute and try again." }
+  before_action :set_job, only: [ :show, :edit, :update, :destroy, :ai_match ]
+  rate_limit to: 10, within: 1.minute, only: [ :ai_match, :ai_extract ], with: -> { redirect_to jobs_path, alert: "Too many AI requests. Please wait a minute and try again." }
 
   def index
     @resumes = current_user.resumes.order(created_at: :desc)
@@ -56,9 +56,9 @@ class JobsController < ApplicationController
 
   def export
     jobs = current_user.jobs.order(created_at: :desc)
-    rows = [["Title", "Company", "Location", "Status", "Applied On", "Description", "Notes"]]
+    rows = [ [ "Title", "Company", "Location", "Status", "Applied On", "Description", "Notes" ] ]
     jobs.each do |job|
-      rows << [job.title, job.company, job.location, job.status, job.applied_on, job.description, job.notes]
+      rows << [ job.title, job.company, job.location, job.status, job.applied_on, job.description, job.notes ]
     end
 
     csv_data = rows.map { |row| row.map { |v| %("#{v.to_s.gsub('"', '""')}") }.join(",") }.join("\n") + "\n"

@@ -18,7 +18,7 @@ class DashboardController < ApplicationController
     @recent_jobs = policy_scope(Job).order(created_at: :desc).limit(5)
     @latest_resume = resumes.order(created_at: :desc).first
     @latest_job = jobs.order(created_at: :desc).first
-    @top_locations = jobs.where.not(location: [nil, ""]).group(:location).order(Arel.sql("COUNT(*) DESC")).limit(3).count
+    @top_locations = jobs.where.not(location: [ nil, "" ]).group(:location).order(Arel.sql("COUNT(*) DESC")).limit(3).count
   end
 
   private

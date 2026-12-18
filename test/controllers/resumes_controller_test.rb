@@ -26,11 +26,11 @@ class ResumesControllerTest < ActionDispatch::IntegrationTest
           location: "Remote",
           remote: true,
           url: "https://example.com/jobs/1",
-          tags: ["ruby", "rails"],
+          tags: [ "ruby", "rails" ],
           score: 9
         }
       ],
-      keywords: ["ruby", "rails"],
+      keywords: [ "ruby", "rails" ],
       error: nil
     }
 

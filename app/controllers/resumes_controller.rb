@@ -1,6 +1,6 @@
 class ResumesController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_resume, only: [:show, :destroy, :ai_review]
+  before_action :set_resume, only: [ :show, :destroy, :ai_review ]
   rate_limit to: 10, within: 1.minute, only: :ai_review, with: -> { redirect_to resumes_path, alert: "Too many AI requests. Please wait a minute and try again." }
 
   def index

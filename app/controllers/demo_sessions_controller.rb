@@ -1,5 +1,5 @@
 class DemoSessionsController < ApplicationController
-  skip_before_action :authenticate_user!, only: [:create], raise: false
+  skip_before_action :authenticate_user!, only: [ :create ], raise: false
 
   DEMO_EMAIL = "demo@midmint.com".freeze
 
